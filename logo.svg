@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Maple Leaf logo"><defs><linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBBF24"/><stop offset="1" stop-color="#EA580C"/></linearGradient></defs>
+<rect width="256" height="256" rx="56" fill="#0F172A"/>
+<g transform="translate(128 124) scale(1.75)">
+<path fill="url(#leaf)" d="M0 -52 L9 -34 L20 -40 L16 -14 L32 -28 L36 -19 L50 -23 L44 -6 L52 -2 L26 16 L31 27 L7 23 L4 40 L-4 40 L-7 23 L-31 27 L-26 16 L-52 -2 L-44 -6 L-50 -23 L-36 -19 L-32 -28 L-16 -14 L-20 -40 L-9 -34 Z"/>
+<path d="M0 34 L0 -30 M0 0 L-28 -16 M0 0 L28 -16 M0 18 L-22 10 M0 18 L22 10" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+<g fill="#0F172A"><circle cx="0" cy="-32" r="4.5"/><circle cx="-30" cy="-17" r="4.5"/><circle cx="30" cy="-17" r="4.5"/><circle cx="-24" cy="10" r="4"/><circle cx="24" cy="10" r="4"/></g>
+<path d="M0 38 L0 60" stroke="#EA580C" stroke-width="5" stroke-linecap="round"/>
+</g></svg>
