@@ -46,5 +46,6 @@ project, so keep the code clear and comment the *why*.
 ## Workflow
 
 - Discuss the approach before bigger changes when the user asks to think first.
-- Don't commit unless the user asks.
+- Don't commit unless the user asks, and don't push unless asked.
+- No `Co-Authored-By` (or any other AI attribution) lines in commit messages.
 - Code, comments, README and commit messages are in English.

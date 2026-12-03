@@ -64,9 +64,9 @@ alongside the Web Clipper service in the Joplin desktop app.
 - [x] Tests (against a throwaway Joplin in Docker)
 - [ ] Install instructions for popular harnesses
 
-## Requirements (planned)
+## Requirements
 
-- Node.js (LTS)
+- Node.js 22+ and [pnpm](https://pnpm.io)
 - Joplin with the **Data API** running and its authorization token:
   - desktop app: Tools → Options → Web Clipper → enable the service
   - terminal app: `joplin server start`, token via `joplin config api.token`
@@ -78,7 +78,63 @@ or `joplin export --format jex backup.jex` in the terminal app.
 
 ## Getting started
 
-_Coming soon._
+Maple Leaf isn't published to npm yet, so you run it from a local build.
+
+### 1. Build it
+
+```bash
+git clone https://github.com/dornach-aleksander-kruk/maple-leaf.git
+cd maple-leaf
+pnpm install
+pnpm build
+```
+
+### 2. Start the Joplin Data API
+
+- **Desktop app:** Tools → Options → Web Clipper → enable the service. The
+  token is shown on the same screen.
+- **Terminal app:** run `joplin server start` in a separate terminal and leave
+  it running.
+
+### 3. Add it to Claude Code
+
+From the `maple-leaf` directory:
+
+```bash
+# Terminal app: reads the token straight from Joplin's config
+claude mcp add maple-leaf --scope user \
+  -e JOPLIN_TOKEN="$(joplin config api.token | sed 's/^api\.token = //')" \
+  -- "$(which node)" "$(pwd)/dist/index.js"
+
+# Desktop app: paste the token from the Web Clipper settings
+claude mcp add maple-leaf --scope user \
+  -e JOPLIN_TOKEN=<your token> \
+  -- "$(which node)" "$(pwd)/dist/index.js"
+```
+
+- `--scope user` makes Maple Leaf available in all your projects. Use
+  `--scope local` to add it to the current project only.
+- The token is saved in `~/.claude.json`, outside any repo. Don't use
+  `--scope project`: it writes `.mcp.json` into the repo, token included.
+- If Joplin's Data API uses a port other than 41184, add `-e JOPLIN_PORT=<port>`.
+
+Check it with `claude mcp get maple-leaf`. Then start a new `claude` session
+and ask something like *"Which of my Joplin notebooks fits a note about
+Postgres indexes?"*. Claude asks for permission the first time it calls a tool.
+
+To remove it: `claude mcp remove maple-leaf --scope user`. If you regenerate
+the Joplin token, remove it and add it again.
+
+### Good to know
+
+- **After changing the code, run `pnpm build`.** Claude Code runs
+  `dist/index.js`, not the TypeScript sources. Then start a new session, or
+  reconnect the server from `/mcp`, so it picks up the new build.
+- Claude Code loads MCP servers when a session starts, so a session that was
+  already open won't see a newly added server.
+- With the terminal app, avoid editing notes in interactive `joplin` while
+  `joplin server start` is running. Both use the same SQLite database. One-off
+  read commands are fine.
 
 ## Development
 
