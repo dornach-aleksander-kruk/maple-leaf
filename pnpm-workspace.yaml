@@ -1,0 +1,7 @@
+# Install scripts pnpm may run. These come in through testcontainers and
+# aren't needed: native speedups for ssh2 (only used for remote Docker
+# over SSH) and a protobufjs postinstall check.
+allowBuilds:
+  cpu-features: false
+  protobufjs: false
+  ssh2: false

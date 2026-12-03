@@ -56,11 +56,12 @@ alongside the Web Clipper service in the Joplin desktop app.
 
 ## Roadmap
 
-- [ ] Project skeleton, MCP "hello world" tool over stdio
-- [ ] Connect to the Joplin Data API (`/ping`, token auth)
-- [ ] Read tools: search notes, get note, list notebooks, list tags
-- [ ] Write tools: create note, update note, move note, tag note
-- [ ] Tests (against a throwaway Joplin profile)
+- [x] Project skeleton, MCP server over stdio
+- [x] Connect to the Joplin Data API (token auth)
+- [x] Read tools: list notebooks
+- [ ] Read tools: search notes, get note, list tags
+- [ ] Write tools: create notebook, create note, update note, move note, tag note
+- [x] Tests (against a throwaway Joplin in Docker)
 - [ ] Install instructions for popular harnesses
 
 ## Requirements (planned)
@@ -78,6 +79,49 @@ or `joplin export --format jex backup.jex` in the terminal app.
 ## Getting started
 
 _Coming soon._
+
+## Development
+
+You need Node.js 22+ and [pnpm](https://pnpm.io). The end-to-end tests also
+need [Docker](https://docs.docker.com/get-docker/).
+
+```bash
+pnpm install
+pnpm build        # compile src/ to dist/
+pnpm typecheck    # type-check src/ and test/
+```
+
+### Running the tests
+
+```bash
+pnpm test         # unit tests: fast, no Joplin or Docker needed
+pnpm test:watch   # unit tests, re-run on every change
+pnpm test:e2e     # end-to-end tests against a real Joplin in Docker
+pnpm test:all     # both
+```
+
+**Unit tests** (`test/unit/`) check the pure logic, like turning Joplin's flat
+folder list into a notebook tree.
+
+**End-to-end tests** (`test/e2e/`) check the whole chain the way a harness uses
+it:
+
+```
+Vitest ──▶ MCP client ──stdio──▶ dist/index.js ──HTTP──▶ Joplin (Docker)
+```
+
+- Each test file starts a fresh Joplin CLI in a container
+  ([`test/e2e/joplin/Dockerfile`](test/e2e/joplin/Dockerfile)) with an empty
+  profile and a fixed token (`test-token`). **Nothing from your machine is
+  mounted, so the tests can't touch your real notes** — they don't even need
+  your Joplin to be running.
+- Tests seed notebooks through the container's Data API, then call Maple Leaf's
+  tools through a real MCP client.
+- Containers are managed by [Testcontainers](https://testcontainers.com), which
+  removes them after the run, even if the tests crash or you press Ctrl+C.
+- The first run builds the Joplin image (about half a minute); later runs reuse
+  it. To try a different Joplin version, change `JOPLIN_VERSION` in the
+  Dockerfile.
 
 ## License
 

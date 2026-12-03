@@ -1,0 +1,21 @@
+#!/usr/bin/env node
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { configFromEnv, JoplinClient } from "./joplin-client.js";
+import { registerListNotebooks } from "./tools/list-notebooks.js";
+
+// Over stdio, stdout carries the JSON-RPC messages. Never console.log here;
+// use console.error for anything you want to see in the harness's logs.
+
+const joplin = new JoplinClient(configFromEnv());
+
+const server = new McpServer({
+  name: "maple-leaf",
+  version: "0.1.0",
+});
+
+registerListNotebooks(server, joplin);
+
+const transport = new StdioServerTransport();
+await server.connect(transport);
+console.error("Maple Leaf MCP server running on stdio");
