@@ -5,6 +5,7 @@ import {
   getDefaultEnvironment,
   StdioClientTransport,
 } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { ElicitRequestSchema, type ElicitResult } from "@modelcontextprotocol/sdk/types.js";
 import { GenericContainer, Wait, type StartedTestContainer } from "testcontainers";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -49,9 +50,30 @@ function joplinApi(port: number) {
       return ((await response.json()) as { id: string }).id;
     },
 
-    /** All folders straight from Joplin, to check what really got saved. */
-    async listFolders(): Promise<Array<{ id: string; title: string; parent_id: string }>> {
-      const response = await fetch(`${url("/folders")}&fields=id,title,parent_id&limit=100`);
+    async createNote(title: string, parentId: string): Promise<string> {
+      const response = await fetch(url("/notes"), {
+        method: "POST",
+        body: JSON.stringify({ title, parent_id: parentId }),
+      });
+      if (!response.ok) throw new Error(`createNote failed: ${response.status}`);
+      return ((await response.json()) as { id: string }).id;
+    },
+
+    /** Moves the note to Joplin's trash. */
+    async trashNote(id: string): Promise<void> {
+      const response = await fetch(url(`/notes/${id}`), { method: "DELETE" });
+      if (!response.ok) throw new Error(`trashNote failed: ${response.status}`);
+    },
+
+    /**
+     * All folders straight from Joplin, to check what really got saved.
+     * With includeTrash, folders in the trash are listed too.
+     */
+    async listFolders({ includeTrash = false } = {}): Promise<
+      Array<{ id: string; title: string; parent_id: string }>
+    > {
+      const trash = includeTrash ? "&include_deleted=1" : "";
+      const response = await fetch(`${url("/folders")}&fields=id,title,parent_id&limit=100${trash}`);
       if (!response.ok) throw new Error(`listFolders failed: ${response.status}`);
       return ((await response.json()) as { items: [] }).items;
     },
@@ -64,18 +86,35 @@ function joplinApi(port: number) {
   };
 }
 
+/** How the test plays the user when Maple Leaf asks a question. */
+export type ElicitAnswer = ElicitResult;
+export type OnElicit = (message: string) => ElicitAnswer | Promise<ElicitAnswer>;
+
 /**
  * Starts Maple Leaf the way a harness does: as a child process over stdio,
  * with a real MCP client on the other end.
+ *
+ * Pass onElicit to make the client support elicitation (confirmation
+ * prompts); it's called with each question and returns the "user's" answer.
+ * Without it, the client behaves like a harness that can't show prompts.
  */
-export async function connectMapleLeaf(env: { JOPLIN_PORT: string; JOPLIN_TOKEN: string }) {
+export async function connectMapleLeaf(
+  env: { JOPLIN_PORT: string; JOPLIN_TOKEN: string },
+  { onElicit }: { onElicit?: OnElicit } = {}
+) {
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: [serverEntry],
     env: { ...getDefaultEnvironment(), ...env },
     stderr: "ignore",
   });
-  const client = new Client({ name: "maple-leaf-e2e", version: "0.0.0" });
+  const client = new Client(
+    { name: "maple-leaf-e2e", version: "0.0.0" },
+    { capabilities: onElicit ? { elicitation: { form: {} } } : {} }
+  );
+  if (onElicit) {
+    client.setRequestHandler(ElicitRequestSchema, (request) => onElicit(request.params.message));
+  }
   await client.connect(transport);
   return client;
 }

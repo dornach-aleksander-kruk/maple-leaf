@@ -27,7 +27,7 @@ export class JoplinClient {
 
   /** Sends a request to the Data API and parses the JSON response. */
   private async request<T>(
-    method: "GET" | "POST",
+    method: "GET" | "POST" | "DELETE",
     path: string,
     { query = {}, body }: { query?: Record<string, string>; body?: unknown } = {}
   ): Promise<T> {
@@ -53,7 +53,9 @@ export class JoplinClient {
     if (!response.ok) {
       throw new Error(`Joplin API error ${response.status}: ${await response.text()}`);
     }
-    return (await response.json()) as T;
+    // DELETE answers with an empty body.
+    const text = await response.text();
+    return (text ? JSON.parse(text) : undefined) as T;
   }
 
   /** GET every page of a list endpoint and return all items together. */
@@ -80,5 +82,19 @@ export class JoplinClient {
     });
     // The API echoes back many more fields; keep only the ones we use.
     return { id: created.id, title: created.title, parent_id: created.parent_id };
+  }
+
+  /** How many notes are directly in a notebook (not in its sub-notebooks, not in the trash). */
+  async countNotes(folderId: string): Promise<number> {
+    const notes = await this.getAll<{ id: string }>(`/folders/${folderId}/notes`, { fields: "id" });
+    return notes.length;
+  }
+
+  /**
+   * Moves a notebook to Joplin's trash, together with its sub-notebooks and
+   * notes. Nothing is deleted for good: it can be restored from the trash.
+   */
+  async trashFolder(id: string): Promise<void> {
+    await this.request<void>("DELETE", `/folders/${id}`);
   }
 }

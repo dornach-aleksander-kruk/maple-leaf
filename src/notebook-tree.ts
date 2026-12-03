@@ -28,3 +28,19 @@ export function toNotebooks(folders: Folder[]): Notebook[] {
   visit("", "");
   return result;
 }
+
+/** Ids of all notebooks inside the given one, at any depth (not including itself). */
+export function descendantIds(folders: Folder[], id: string): string[] {
+  const result: string[] = [];
+  const visit = (parentId: string) => {
+    for (const folder of folders) {
+      // The checks guard against broken data with cycles.
+      if (folder.parent_id === parentId && folder.id !== id && !result.includes(folder.id)) {
+        result.push(folder.id);
+        visit(folder.id);
+      }
+    }
+  };
+  visit(id);
+  return result;
+}

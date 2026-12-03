@@ -51,8 +51,12 @@ alongside the Web Clipper service in the Joplin desktop app.
   [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk)
 - **Transport:** stdio — the harness starts Maple Leaf as a child process
 - **MCP primitives:** tools only (for now)
-- **No deleting.** Maple Leaf deliberately has no tool for deleting notes.
-  An AI can create and edit, but it can't make your notes disappear.
+- **Deleting always asks you first.** The AI can't delete anything on its own,
+  even when you tell it to. Maple Leaf itself shows you a confirmation prompt
+  (MCP [elicitation](https://modelcontextprotocol.io/specification/2025-06-18/client/elicitation)),
+  which the AI can't answer for you, and asks a second time if there are notes
+  inside. If your app can't show such prompts, Maple Leaf refuses to delete.
+  Deleted notebooks go to Joplin's trash, so they can be restored.
 
 ## Tools
 
@@ -60,6 +64,7 @@ alongside the Web Clipper service in the Joplin desktop app.
 | --- | --- |
 | `list_notebooks` | Lists all notebooks as a tree, with ids and full paths (e.g. `Backend / Node.js`), so the AI can pick the one that fits a note best. Read-only. |
 | `create_notebook` | Creates a notebook, at the top level or inside another one, when nothing existing fits. Refuses to create a duplicate in the same place (`backend` next to `Backend`) and points to the existing notebook instead. |
+| `delete_notebook` | Moves a notebook, with its sub-notebooks and notes, to Joplin's trash. Always asks you to confirm, and asks again if it has notes ("Notebook Kafka has 3 notes. Are you sure…?"). |
 
 ## Roadmap
 
@@ -67,7 +72,7 @@ alongside the Web Clipper service in the Joplin desktop app.
 - [x] Connect to the Joplin Data API (token auth)
 - [x] Read tools: list notebooks
 - [ ] Read tools: search notes, get note, list tags
-- [x] Write tools: create notebook
+- [x] Write tools: create notebook, delete notebook
 - [ ] Write tools: create note, update note, move note, tag note
 - [x] Tests (against a throwaway Joplin in Docker)
 - [ ] Install instructions for popular harnesses
@@ -138,6 +143,9 @@ the Joplin token, remove it and add it again.
 - **After changing the code, run `pnpm build`.** Claude Code runs
   `dist/index.js`, not the TypeScript sources. Then start a new session, or
   reconnect the server from `/mcp`, so it picks up the new build.
+- When the AI wants to delete something, Claude Code shows Maple Leaf's
+  question in a dialog. Tick the box and accept to confirm; anything else
+  (decline, Esc, no answer within 10 minutes) keeps the notebook.
 - Claude Code loads MCP servers when a session starts, so a session that was
   already open won't see a newly added server.
 - With the terminal app, avoid editing notes in interactive `joplin` while

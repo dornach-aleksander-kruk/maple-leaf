@@ -25,7 +25,11 @@ project, so keep the code clear and comment the *why*.
   should call the tool.
 - Tool names in snake_case (`list_notebooks`).
 - Errors go back as `isError: true` with a readable message, not thrown.
-- No tool may delete notes or notebooks.
+- Deleting must always be confirmed by the user through MCP elicitation
+  (`src/confirm.ts`), never just by the model, even if the user asked for it
+  in chat. Ask again when there's content inside (e.g. notes in a notebook).
+  If the client can't elicit, refuse. Delete to Joplin's trash, never
+  permanently.
 - Over stdio, never write to stdout (`console.log`); use `console.error`.
 
 ## Tooling
