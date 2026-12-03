@@ -138,6 +138,33 @@ Postgres indexes?"*. Claude asks for permission the first time it calls a tool.
 To remove it: `claude mcp remove maple-leaf --scope user`. If you regenerate
 the Joplin token, remove it and add it again.
 
+### 4. Allow `delete_notebook` (required for deleting)
+
+**Without this rule, deleting notebooks may not work.** Claude Code checks
+every tool call with its own permissions before Maple Leaf sees it. In auto
+mode it blocks `delete_notebook` outright as a destructive action, so Maple
+Leaf never gets to ask you anything.
+
+Add an allow rule to `~/.claude/settings.json`, merging it with what's
+already there:
+
+```json
+{
+  "permissions": {
+    "allow": ["mcp__maple-leaf__delete_notebook"]
+  }
+}
+```
+
+This is safe: the rule only lets the call reach Maple Leaf, and Maple Leaf
+still asks **you** to confirm every delete in a prompt the AI can't answer
+(see [Design decisions](#design-decisions)). Without the rule you'd get two
+layers of confirmation in normal mode, and none that works in auto mode.
+
+Only allow this for `delete_notebook`, not for direct access to the Joplin API
+(e.g. `curl` with your token): such calls skip Maple Leaf and its
+confirmation entirely.
+
 ### Good to know
 
 - **After changing the code, run `pnpm build`.** Claude Code runs
@@ -145,7 +172,9 @@ the Joplin token, remove it and add it again.
   reconnect the server from `/mcp`, so it picks up the new build.
 - When the AI wants to delete something, Claude Code shows Maple Leaf's
   question in a dialog. Tick the box and accept to confirm; anything else
-  (decline, Esc, no answer within 10 minutes) keeps the notebook.
+  (decline, Esc, no answer within 10 minutes) keeps the notebook. If no
+  dialog shows up and the delete is "blocked" or "denied", the allow rule
+  from [step 4](#4-allow-delete_notebook-required-for-deleting) is missing.
 - Claude Code loads MCP servers when a session starts, so a session that was
   already open won't see a newly added server.
 - With the terminal app, avoid editing notes in interactive `joplin` while
