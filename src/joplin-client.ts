@@ -25,14 +25,21 @@ export function configFromEnv(): JoplinConfig {
 export class JoplinClient {
   constructor(private readonly config: JoplinConfig) {}
 
-  /** GET a single resource and parse its JSON. */
-  private async get<T>(path: string, query: Record<string, string> = {}): Promise<T> {
+  /** Sends a request to the Data API and parses the JSON response. */
+  private async request<T>(
+    method: "GET" | "POST",
+    path: string,
+    { query = {}, body }: { query?: Record<string, string>; body?: unknown } = {}
+  ): Promise<T> {
     const url = new URL(path, this.config.baseUrl);
     url.search = new URLSearchParams({ ...query, token: this.config.token }).toString();
 
     let response: Response;
     try {
-      response = await fetch(url);
+      response = await fetch(url, {
+        method,
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
     } catch {
       // fetch only throws on network errors, e.g. nothing listening on the port.
       throw new Error(
@@ -53,7 +60,9 @@ export class JoplinClient {
   private async getAll<T>(path: string, query: Record<string, string> = {}): Promise<T[]> {
     const items: T[] = [];
     for (let page = 1; ; page++) {
-      const result = await this.get<Page<T>>(path, { ...query, page: String(page), limit: "100" });
+      const result = await this.request<Page<T>>("GET", path, {
+        query: { ...query, page: String(page), limit: "100" },
+      });
       items.push(...result.items);
       if (!result.has_more) return items;
     }
@@ -62,5 +71,14 @@ export class JoplinClient {
   /** All notebooks ("folders" in the API), flat. */
   listFolders(): Promise<Folder[]> {
     return this.getAll<Folder>("/folders", { fields: "id,title,parent_id" });
+  }
+
+  /** Creates a notebook. An empty parentId makes it top level. */
+  async createFolder(title: string, parentId = ""): Promise<Folder> {
+    const created = await this.request<Folder>("POST", "/folders", {
+      body: { title, parent_id: parentId },
+    });
+    // The API echoes back many more fields; keep only the ones we use.
+    return { id: created.id, title: created.title, parent_id: created.parent_id };
   }
 }

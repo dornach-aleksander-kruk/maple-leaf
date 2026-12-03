@@ -54,13 +54,21 @@ alongside the Web Clipper service in the Joplin desktop app.
 - **No deleting.** Maple Leaf deliberately has no tool for deleting notes.
   An AI can create and edit, but it can't make your notes disappear.
 
+## Tools
+
+| Tool | What it does |
+| --- | --- |
+| `list_notebooks` | Lists all notebooks as a tree, with ids and full paths (e.g. `Backend / Node.js`), so the AI can pick the one that fits a note best. Read-only. |
+| `create_notebook` | Creates a notebook, at the top level or inside another one, when nothing existing fits. Refuses to create a duplicate in the same place (`backend` next to `Backend`) and points to the existing notebook instead. |
+
 ## Roadmap
 
 - [x] Project skeleton, MCP server over stdio
 - [x] Connect to the Joplin Data API (token auth)
 - [x] Read tools: list notebooks
 - [ ] Read tools: search notes, get note, list tags
-- [ ] Write tools: create notebook, create note, update note, move note, tag note
+- [x] Write tools: create notebook
+- [ ] Write tools: create note, update note, move note, tag note
 - [x] Tests (against a throwaway Joplin in Docker)
 - [ ] Install instructions for popular harnesses
 

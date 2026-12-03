@@ -49,6 +49,13 @@ function joplinApi(port: number) {
       return ((await response.json()) as { id: string }).id;
     },
 
+    /** All folders straight from Joplin, to check what really got saved. */
+    async listFolders(): Promise<Array<{ id: string; title: string; parent_id: string }>> {
+      const response = await fetch(`${url("/folders")}&fields=id,title,parent_id&limit=100`);
+      if (!response.ok) throw new Error(`listFolders failed: ${response.status}`);
+      return ((await response.json()) as { items: [] }).items;
+    },
+
     /** Moves the folder to Joplin's trash (it isn't gone for good). */
     async trashFolder(id: string): Promise<void> {
       const response = await fetch(url(`/folders/${id}`), { method: "DELETE" });

@@ -15,6 +15,8 @@ project, so keep the code clear and comment the *why*.
 - `src/tools/`: one MCP tool per file, exported as `registerXxx(server, joplin)`
   and registered in `src/index.ts`.
 - `src/joplin-client.ts`: the only place that talks HTTP to Joplin.
+- Logic shared by several tools lives in its own module in `src/`
+  (e.g. `notebook-tree.ts`), not inside one tool's file.
 
 ## Tools design
 

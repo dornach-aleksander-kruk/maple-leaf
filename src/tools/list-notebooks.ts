@@ -1,36 +1,8 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import type { Folder } from "../interfaces/folder.js";
 import type { JoplinClient } from "../joplin-client.js";
+import { toNotebooks } from "../notebook-tree.js";
 import { notebookSchema, type Notebook } from "../schemas/notebook.js";
-
-/**
- * Turns the flat folder list into notebooks with full paths, in tree order:
- * each parent is followed by its children, siblings sorted alphabetically.
- */
-export function toNotebooks(folders: Folder[]): Notebook[] {
-  const ids = new Set(folders.map((f) => f.id));
-  const children = new Map<string, Folder[]>();
-  for (const folder of folders) {
-    // A parent we don't know (shouldn't happen) is treated as top level.
-    const parent = ids.has(folder.parent_id) ? folder.parent_id : "";
-    children.set(parent, [...(children.get(parent) ?? []), folder]);
-  }
-
-  const result: Notebook[] = [];
-  const visit = (parentId: string, parentPath: string) => {
-    const siblings = (children.get(parentId) ?? []).sort((a, b) =>
-      a.title.localeCompare(b.title)
-    );
-    for (const folder of siblings) {
-      const path = parentPath ? `${parentPath} / ${folder.title}` : folder.title;
-      result.push({ id: folder.id, title: folder.title, path, parentId: parentId || null });
-      visit(folder.id, path);
-    }
-  };
-  visit("", "");
-  return result;
-}
 
 /** Plain-text tree for the model to read, one notebook per line, indented by depth. */
 export function formatTree(notebooks: Notebook[]): string {
@@ -56,7 +28,8 @@ export function registerListNotebooks(server: McpServer, joplin: JoplinClient) {
         "List all notebooks in Joplin as a tree, with their ids and full paths. " +
         "Call this before saving a note to pick the notebook that fits the topic best " +
         "(e.g. a note about REST APIs fits 'Backend' better than 'Linux'). " +
-        "Tell the user which notebook you picked and why.",
+        "Tell the user which notebook you picked and why. " +
+        "If nothing fits, use create_notebook.",
       inputSchema: {},
       outputSchema: { notebooks: z.array(notebookSchema) },
       annotations: { readOnlyHint: true, openWorldHint: false },

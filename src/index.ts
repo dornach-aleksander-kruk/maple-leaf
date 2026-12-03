@@ -2,6 +2,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { configFromEnv, JoplinClient } from "./joplin-client.js";
+import { registerCreateNotebook } from "./tools/create-notebook.js";
 import { registerListNotebooks } from "./tools/list-notebooks.js";
 
 // Over stdio, stdout carries the JSON-RPC messages. Never console.log here;
@@ -15,6 +16,7 @@ const server = new McpServer({
 });
 
 registerListNotebooks(server, joplin);
+registerCreateNotebook(server, joplin);
 
 const transport = new StdioServerTransport();
 await server.connect(transport);
