@@ -54,9 +54,10 @@ alongside the Web Clipper service in the Joplin desktop app.
 - **Deleting always asks you first.** The AI can't delete anything on its own,
   even when you tell it to. Maple Leaf itself shows you a confirmation prompt
   (MCP [elicitation](https://modelcontextprotocol.io/specification/2025-06-18/client/elicitation)),
-  which the AI can't answer for you, and asks a second time if there are notes
-  inside. If your app can't show such prompts, Maple Leaf refuses to delete.
-  Deleted notebooks go to Joplin's trash, so they can be restored.
+  which the AI can't answer for you, and asks a second time if a notebook has
+  notes inside. If your app can't show such prompts, Maple Leaf refuses to
+  delete. Deleted notebooks and notes go to Joplin's trash, so they can be
+  restored.
 
 ## Tools
 
@@ -68,6 +69,7 @@ alongside the Web Clipper service in the Joplin desktop app.
 | `search_notes` | Finds notes by words in their title or body ([Joplin search syntax](https://joplinapp.org/help/apps/search/): `"phrases"`, `kafk*`, `-word`), everywhere or inside one notebook. Without a query, lists a notebook's notes. Returns each note's notebook path and a short excerpt. Read-only. |
 | `create_note` | Saves a new note with a Markdown body in a notebook. Refuses a second note with the same title in the same notebook (e.g. when the AI retries) and points to the existing one. |
 | `move_note` | Moves a note to another notebook; its content stays as it is. Checks the notebook exists first (Joplin itself would hide the note in a notebook that doesn't). |
+| `delete_note` | Moves a note to Joplin's trash. Always asks you to confirm first ("Delete note Topics from Backend / Kafka?"). |
 
 ## Roadmap
 
@@ -75,7 +77,7 @@ alongside the Web Clipper service in the Joplin desktop app.
 - [x] Connect to the Joplin Data API (token auth)
 - [x] Read tools: list notebooks, search notes
 - [ ] Read tools: get note, list tags
-- [x] Write tools: create notebook, delete notebook, create note, move note
+- [x] Write tools: create notebook, delete notebook, create note, move note, delete note
 - [ ] Write tools: update note, tag note
 - [x] Tests (against a throwaway Joplin in Docker)
 - [ ] Install instructions for popular harnesses
@@ -141,12 +143,12 @@ Postgres indexes?"*. Claude asks for permission the first time it calls a tool.
 To remove it: `claude mcp remove maple-leaf --scope user`. If you regenerate
 the Joplin token, remove it and add it again.
 
-### 4. Allow `delete_notebook` (required for deleting)
+### 4. Allow the delete tools (required for deleting)
 
-**Without this rule, deleting notebooks may not work.** Claude Code checks
-every tool call with its own permissions before Maple Leaf sees it. In auto
-mode it blocks `delete_notebook` outright as a destructive action, so Maple
-Leaf never gets to ask you anything.
+**Without these rules, deleting may not work.** Claude Code checks every
+tool call with its own permissions before Maple Leaf sees it. In auto mode it
+blocks `delete_notebook` and `delete_note` outright as destructive actions, so
+Maple Leaf never gets to ask you anything.
 
 Add an allow rule to `~/.claude/settings.json`, merging it with what's
 already there:
@@ -154,17 +156,17 @@ already there:
 ```json
 {
   "permissions": {
-    "allow": ["mcp__maple-leaf__delete_notebook"]
+    "allow": ["mcp__maple-leaf__delete_notebook", "mcp__maple-leaf__delete_note"]
   }
 }
 ```
 
-This is safe: the rule only lets the call reach Maple Leaf, and Maple Leaf
+This is safe: the rules only let the call reach Maple Leaf, and Maple Leaf
 still asks **you** to confirm every delete in a prompt the AI can't answer
-(see [Design decisions](#design-decisions)). Without the rule you'd get two
+(see [Design decisions](#design-decisions)). Without the rules you'd get two
 layers of confirmation in normal mode, and none that works in auto mode.
 
-Only allow this for `delete_notebook`, not for direct access to the Joplin API
+Only allow this for the delete tools, not for direct access to the Joplin API
 (e.g. `curl` with your token): such calls skip Maple Leaf and its
 confirmation entirely.
 
@@ -175,9 +177,9 @@ confirmation entirely.
   reconnect the server from `/mcp`, so it picks up the new build.
 - When the AI wants to delete something, Claude Code shows Maple Leaf's
   question in a dialog. Tick the box and accept to confirm; anything else
-  (decline, Esc, no answer within 10 minutes) keeps the notebook. If no
-  dialog shows up and the delete is "blocked" or "denied", the allow rule
-  from [step 4](#4-allow-delete_notebook-required-for-deleting) is missing.
+  (decline, Esc, no answer within 10 minutes) keeps the notebook or note. If
+  no dialog shows up and the delete is "blocked" or "denied", the allow rule
+  from [step 4](#4-allow-the-delete-tools-required-for-deleting) is missing.
 - Claude Code loads MCP servers when a session starts, so a session that was
   already open won't see a newly added server.
 - With the terminal app, avoid editing notes in interactive `joplin` while

@@ -172,6 +172,11 @@ export class JoplinClient {
     });
   }
 
+  /** Moves a note to Joplin's trash. Nothing is deleted for good: it can be restored. */
+  async trashNote(id: string): Promise<void> {
+    await this.request<void>("DELETE", `/notes/${id}`);
+  }
+
   /**
    * Moves a notebook to Joplin's trash, together with its sub-notebooks and
    * notes. Nothing is deleted for good: it can be restored from the trash.
