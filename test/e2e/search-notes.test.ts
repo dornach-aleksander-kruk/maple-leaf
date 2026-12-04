@@ -16,7 +16,7 @@ type Found = {
   notebookId: string;
   notebookPath: string;
   updatedTime: string;
-  excerpt: string;
+  excerpt?: string;
 };
 type Result = { notes: Found[]; hasMore: boolean };
 
@@ -50,15 +50,21 @@ beforeAll(async () => {
     ids.linux,
     "Restart a service with systemctl. Not about kafka at all, just a mention."
   );
+  // "kafka" only in the body, many times: a body match Joplin may rank high.
+  ids.streaming = await joplin.api.createNote(
+    "Streaming platforms",
+    ids.linux,
+    "kafka vs pulsar. kafka clusters, kafka connect, kafka streams, kafka on kubernetes."
+  );
   await joplin.api.trashNote(
     await joplin.api.createNote("Old kafka notes", ids.kafka, "kafka kafka kafka")
   );
 
-  // Between them, these two searches find all four live notes once the
+  // Between them, these two searches find all five live notes once the
   // index has caught up.
   await vi.waitFor(
     async () => {
-      expect(resultOf(await searchNotes({ query: "kafka" })).notes).toHaveLength(3);
+      expect(resultOf(await searchNotes({ query: "kafka" })).notes).toHaveLength(4);
       expect(resultOf(await searchNotes({ query: "verbs" })).notes).toHaveLength(1);
     },
     { timeout: 90_000, interval: 2_000 }
@@ -84,8 +90,26 @@ describe("searching everywhere", () => {
     const result = await searchNotes({ query: "kafka" });
 
     expect(result.isError).toBeFalsy();
-    expect(titlesOf(result)).toEqual(["Kafka topics", "Offsets", "systemd units"]);
+    expect(titlesOf(result)).toEqual([
+      "Kafka topics",
+      "Offsets",
+      "Streaming platforms",
+      "systemd units",
+    ]);
     expect(resultOf(result).hasMore).toBe(false);
+  });
+
+  it("puts notes with the word in the title first", async () => {
+    const result = await searchNotes({ query: "kafka" });
+
+    expect(resultOf(result).notes[0].title).toBe("Kafka topics");
+  });
+
+  it("starts the excerpt at the beginning when the title matched", async () => {
+    const result = await searchNotes({ query: "partitions" });
+    const topics = resultOf(result).notes.find((n) => n.id === ids.topics);
+
+    expect(topics?.excerpt).toMatch(/^A topic is split/);
   });
 
   it("returns each note with its notebook path and an excerpt around the match", async () => {
@@ -142,6 +166,13 @@ describe("inside a notebook", () => {
     expect(notes.map((n) => n.title).sort()).toEqual(["Kafka topics", "Offsets", "REST APIs"]);
     const times = notes.map((n) => n.updatedTime);
     expect(times).toEqual([...times].sort().reverse());
+  });
+
+  it("lists titles only, without excerpts", async () => {
+    const result = await searchNotes({ notebookId: ids.backend });
+
+    expect(resultOf(result).notes.every((n) => n.excerpt === undefined)).toBe(true);
+    expect(textOf(result)).not.toMatch(/Partitions|Resources/);
   });
 
   it("lists an empty notebook as empty", async () => {

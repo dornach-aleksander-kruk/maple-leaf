@@ -13,6 +13,12 @@ export const EMPTY_NOTE = "(This note is empty.)";
 /** Shown when a note points at a notebook we don't know (broken data). */
 export const UNKNOWN_NOTEBOOK = "(unknown notebook)";
 
+/** How long a search_notes excerpt is at most, in characters. */
+export const EXCERPT_LENGTH = 160;
+
+/** How much text to show before the match in an excerpt; a few words of context help reading it. */
+export const EXCERPT_CONTEXT = 40;
+
 /**
  * Joplin search filters that match text, so their values are worth
  * highlighting in an excerpt. Filters like `tag:` or `created:` match

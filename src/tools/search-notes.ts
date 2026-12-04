@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { JoplinNote } from "../interfaces/joplin-note.js";
 import type { JoplinClient } from "../joplin-client.js";
 import { descendantIds, toNotebooks } from "../notebook-tree.js";
-import { excerpt, searchTerms, toNote } from "../notes.js";
+import { excerpt, searchTerms, titleMatchesFirst, toNote } from "../notes.js";
 import { foundNoteSchema, type FoundNote } from "../schemas/found-note.js";
 import { searchNotesInputSchema } from "../schemas/search-notes-input.js";
 import { errorResult, plural } from "../tool-result.js";
@@ -34,10 +34,12 @@ export function registerSearchNotes(server: McpServer, joplin: JoplinClient) {
       description:
         "Find notes in Joplin by words in their title or body, optionally only inside " +
         "one notebook (with its sub-notebooks). Without a query, lists the notes in that " +
-        "notebook, newest first. Call this when the user asks what they wrote about " +
+        "notebook, newest first (titles only, no excerpts). Notes with a matching title " +
+        "come first. Call this when the user asks what they wrote about " +
         "something, before creating a note (to check there isn't one on the topic already), " +
         "and to get the note id that move_note and delete_note need. Each result has the " +
-        "note's notebook path and a short excerpt; call get_note to read a note in full. " +
+        "note's notebook path, and search results a short excerpt; call get_note to read " +
+        "a note in full. " +
         "Notes in the trash aren't searched, and " +
         "a note saved in the last few seconds may not be found yet.",
       inputSchema: searchNotesInputSchema,
@@ -78,11 +80,18 @@ export function registerSearchNotes(server: McpServer, joplin: JoplinClient) {
         }
 
         const hasMore = found.length > limit;
-        const terms = query ? searchTerms(query) : [];
-        const notes: FoundNote[] = found.slice(0, limit).map((n) => ({
-          ...toNote(n, notebooks),
-          excerpt: excerpt(n.body ?? "", terms),
-        }));
+        let notes: FoundNote[];
+        if (query) {
+          const terms = searchTerms(query);
+          // Ranking covers every note fetched (at least Joplin's first page
+          // of 100), not just the ones returned, so a title match further
+          // down still makes it to the top.
+          notes = titleMatchesFirst(found, terms)
+            .slice(0, limit)
+            .map((n) => ({ ...toNote(n, notebooks), excerpt: excerpt(n.body ?? "", terms, n.title) }));
+        } else {
+          notes = found.slice(0, limit).map((n) => toNote(n, notebooks));
+        }
 
         return {
           content: [{ type: "text", text: formatFound(notes, hasMore, query) }],
