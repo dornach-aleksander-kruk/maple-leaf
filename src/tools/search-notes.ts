@@ -37,7 +37,8 @@ export function registerSearchNotes(server: McpServer, joplin: JoplinClient) {
         "notebook, newest first. Call this when the user asks what they wrote about " +
         "something, before creating a note (to check there isn't one on the topic already), " +
         "and to get the note id that move_note and delete_note need. Each result has the " +
-        "note's notebook path and a short excerpt. Notes in the trash aren't searched, and " +
+        "note's notebook path and a short excerpt; call get_note to read a note in full. " +
+        "Notes in the trash aren't searched, and " +
         "a note saved in the last few seconds may not be found yet.",
       inputSchema: searchNotesInputSchema,
       outputSchema: { notes: z.array(foundNoteSchema), hasMore: z.boolean() },

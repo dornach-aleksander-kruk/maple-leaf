@@ -67,6 +67,7 @@ alongside the Web Clipper service in the Joplin desktop app.
 | `create_notebook` | Creates a notebook, at the top level or inside another one, when nothing existing fits. Refuses to create a duplicate in the same place (`backend` next to `Backend`) and points to the existing notebook instead. |
 | `delete_notebook` | Moves a notebook, with its sub-notebooks and notes, to Joplin's trash. Always asks you to confirm, and asks again if it has notes ("Notebook Kafka has 3 notes. Are you sure…?"). |
 | `search_notes` | Finds notes by words in their title or body ([Joplin search syntax](https://joplinapp.org/help/apps/search/): `"phrases"`, `kafk*`, `-word`), everywhere or inside one notebook. Without a query, lists a notebook's notes. Returns each note's notebook path and a short excerpt. Read-only. |
+| `get_note` | Reads one note in full: title, notebook path and the whole Markdown body, for when a search excerpt isn't enough ("what's on my to-do list?"). Read-only. |
 | `create_note` | Saves a new note with a Markdown body in a notebook. Refuses a second note with the same title in the same notebook (e.g. when the AI retries) and points to the existing one. |
 | `move_note` | Moves a note to another notebook; its content stays as it is. Checks the notebook exists first (Joplin itself would hide the note in a notebook that doesn't). |
 | `delete_note` | Moves a note to Joplin's trash. Always asks you to confirm first ("Delete note Topics from Backend / Kafka?"). |
@@ -75,8 +76,8 @@ alongside the Web Clipper service in the Joplin desktop app.
 
 - [x] Project skeleton, MCP server over stdio
 - [x] Connect to the Joplin Data API (token auth)
-- [x] Read tools: list notebooks, search notes
-- [ ] Read tools: get note, list tags
+- [x] Read tools: list notebooks, search notes, get note
+- [ ] Read tools: list tags
 - [x] Write tools: create notebook, delete notebook, create note, move note, delete note
 - [ ] Write tools: update note, tag note
 - [x] Tests (against a throwaway Joplin in Docker)
