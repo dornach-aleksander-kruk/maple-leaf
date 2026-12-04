@@ -6,6 +6,7 @@ import { registerCreateNote } from "./tools/create-note.js";
 import { registerCreateNotebook } from "./tools/create-notebook.js";
 import { registerDeleteNotebook } from "./tools/delete-notebook.js";
 import { registerListNotebooks } from "./tools/list-notebooks.js";
+import { registerMoveNote } from "./tools/move-note.js";
 import { registerSearchNotes } from "./tools/search-notes.js";
 
 // Over stdio, stdout carries the JSON-RPC messages. Never console.log here;
@@ -23,6 +24,7 @@ registerCreateNotebook(server, joplin);
 registerDeleteNotebook(server, joplin);
 registerSearchNotes(server, joplin);
 registerCreateNote(server, joplin);
+registerMoveNote(server, joplin);
 
 const transport = new StdioServerTransport();
 await server.connect(transport);

@@ -23,6 +23,17 @@ export function configFromEnv(): JoplinConfig {
   return { baseUrl: `http://localhost:${port}`, token };
 }
 
+/** A non-OK answer from the Data API, with its status so callers can react to e.g. 404. */
+export class JoplinApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string
+  ) {
+    super(message);
+    this.name = "JoplinApiError";
+  }
+}
+
 /** The note fields the tools need, including the body for excerpts. */
 const NOTE_FIELDS = "id,title,parent_id,updated_time,body";
 
@@ -31,7 +42,7 @@ export class JoplinClient {
 
   /** Sends a request to the Data API and parses the JSON response. */
   private async request<T>(
-    method: "GET" | "POST" | "DELETE",
+    method: "GET" | "POST" | "PUT" | "DELETE",
     path: string,
     { query = {}, body }: { query?: Record<string, string>; body?: unknown } = {}
   ): Promise<T> {
@@ -52,10 +63,13 @@ export class JoplinClient {
     }
 
     if (response.status === 403) {
-      throw new Error("Joplin rejected the token (403). Check JOPLIN_TOKEN.");
+      throw new JoplinApiError(403, "Joplin rejected the token (403). Check JOPLIN_TOKEN.");
     }
     if (!response.ok) {
-      throw new Error(`Joplin API error ${response.status}: ${await response.text()}`);
+      throw new JoplinApiError(
+        response.status,
+        `Joplin API error ${response.status}: ${await response.text()}`
+      );
     }
     // DELETE answers with an empty body.
     const text = await response.text();
@@ -97,6 +111,39 @@ export class JoplinClient {
   /** The notes directly in a notebook (not in its sub-notebooks, not in the trash). */
   listNotes(folderId: string): Promise<JoplinNote[]> {
     return this.getAll<JoplinNote>(`/folders/${folderId}/notes`, { fields: NOTE_FIELDS });
+  }
+
+  /**
+   * A note by id, or undefined if there's no such note or it's in the trash.
+   * (Joplin still returns trashed notes here, with deleted_time set; to the
+   * tools they're gone.)
+   */
+  async getNote(id: string): Promise<JoplinNote | undefined> {
+    try {
+      const note = await this.request<JoplinNote>("GET", `/notes/${id}`, {
+        query: { fields: `${NOTE_FIELDS},deleted_time` },
+      });
+      return note.deleted_time ? undefined : note;
+    } catch (error) {
+      if (error instanceof JoplinApiError && error.status === 404) return undefined;
+      throw error;
+    }
+  }
+
+  /**
+   * Moves a note to another notebook. Joplin doesn't check that the notebook
+   * exists (the note would just disappear from view), so callers must.
+   */
+  async moveNote(id: string, parentId: string): Promise<JoplinNote> {
+    const updated = await this.request<JoplinNote>("PUT", `/notes/${id}`, {
+      body: { parent_id: parentId },
+    });
+    return {
+      id: updated.id,
+      title: updated.title,
+      parent_id: updated.parent_id,
+      updated_time: updated.updated_time,
+    };
   }
 
   /** Creates a note with a Markdown body in the given notebook. */

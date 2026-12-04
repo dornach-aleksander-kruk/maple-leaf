@@ -67,6 +67,7 @@ alongside the Web Clipper service in the Joplin desktop app.
 | `delete_notebook` | Moves a notebook, with its sub-notebooks and notes, to Joplin's trash. Always asks you to confirm, and asks again if it has notes ("Notebook Kafka has 3 notes. Are you sure…?"). |
 | `search_notes` | Finds notes by words in their title or body ([Joplin search syntax](https://joplinapp.org/help/apps/search/): `"phrases"`, `kafk*`, `-word`), everywhere or inside one notebook. Without a query, lists a notebook's notes. Returns each note's notebook path and a short excerpt. Read-only. |
 | `create_note` | Saves a new note with a Markdown body in a notebook. Refuses a second note with the same title in the same notebook (e.g. when the AI retries) and points to the existing one. |
+| `move_note` | Moves a note to another notebook; its content stays as it is. Checks the notebook exists first (Joplin itself would hide the note in a notebook that doesn't). |
 
 ## Roadmap
 
@@ -74,9 +75,8 @@ alongside the Web Clipper service in the Joplin desktop app.
 - [x] Connect to the Joplin Data API (token auth)
 - [x] Read tools: list notebooks, search notes
 - [ ] Read tools: get note, list tags
-- [x] Write tools: create notebook, delete notebook
-- [x] Write tools: create note
-- [ ] Write tools: update note, move note, tag note
+- [x] Write tools: create notebook, delete notebook, create note, move note
+- [ ] Write tools: update note, tag note
 - [x] Tests (against a throwaway Joplin in Docker)
 - [ ] Install instructions for popular harnesses
 
