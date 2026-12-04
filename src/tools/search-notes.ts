@@ -40,6 +40,13 @@ export function registerSearchNotes(server: McpServer, joplin: JoplinClient) {
         "and to get the note id that move_note and delete_note need. Each result has the " +
         "note's notebook path, and search results a short excerpt; call get_note to read " +
         "a note in full. " +
+        // Joplin matches words, not meanings, and every word must be in the
+        // note. "linux react native" misses a note that says "natywne", so
+        // without this hint the model gives up after one empty search.
+        "Every word of the query must be in the note, and words match literally, not by " +
+        "meaning. If nothing is found, try again with fewer words, synonyms, or the same " +
+        "words in another language: notes may be written in a different language than " +
+        "the user's question. " +
         "Notes in the trash aren't searched, and " +
         "a note saved in the last few seconds may not be found yet.",
       inputSchema: searchNotesInputSchema,
