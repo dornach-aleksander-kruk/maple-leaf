@@ -1,12 +1,10 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { ANSWER_TIMEOUT_MS } from "./constants.js";
 
 // Asks the *user* (not the model) a yes/no question, using MCP elicitation:
 // the server sends the question to the harness, which shows it to the user
 // and sends back their answer. The model never sees the prompt and can't
 // answer it, so "the user told me to delete it" isn't enough on its own.
-
-/** How long to wait for the user before giving up (and not deleting). */
-const ANSWER_TIMEOUT_MS = 10 * 60 * 1000;
 
 /** True when the connected harness can show confirmation prompts. */
 export function canConfirm(server: McpServer): boolean {

@@ -5,6 +5,7 @@
 // terminal: `joplin server start`) on localhost:41184 by default.
 // Every request needs the authorization token passed as `?token=...`.
 
+import { NOTE_FIELDS } from "./constants.js";
 import type { Folder } from "./interfaces/folder.js";
 import type { JoplinConfig } from "./interfaces/joplin-config.js";
 import type { JoplinNote } from "./interfaces/joplin-note.js";
@@ -33,9 +34,6 @@ export class JoplinApiError extends Error {
     this.name = "JoplinApiError";
   }
 }
-
-/** The note fields the tools need, including the body for excerpts. */
-const NOTE_FIELDS = "id,title,parent_id,updated_time,body";
 
 export class JoplinClient {
   constructor(private readonly config: JoplinConfig) {}

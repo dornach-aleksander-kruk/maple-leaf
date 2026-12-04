@@ -17,6 +17,8 @@ project, so keep the code clear and comment the *why*.
 - `src/joplin-client.ts`: the only place that talks HTTP to Joplin.
 - Logic shared by several tools lives in its own module in `src/`
   (e.g. `notebook-tree.ts`), not inside one tool's file.
+- Fixed values (timeouts, field lists, labels, lookup sets) go in
+  `src/constants.ts`, not next to the code that uses them.
 
 ## Tools design
 

@@ -1,10 +1,8 @@
+import { TEXT_FILTERS, UNKNOWN_NOTEBOOK } from "./constants.js";
 import type { JoplinNote } from "./interfaces/joplin-note.js";
 import type { Notebook } from "./schemas/notebook.js";
 import type { Note } from "./schemas/note.js";
 import { sameTitle } from "./titles.js";
-
-/** Shown when a note points at a notebook we don't know (broken data). */
-const UNKNOWN_NOTEBOOK = "(unknown notebook)";
 
 /** A Joplin note as the tools return it, with its notebook's full path. */
 export function toNote(note: JoplinNote, notebooks: Notebook[]): Note {
@@ -25,10 +23,6 @@ export function toNote(note: JoplinNote, notebooks: Notebook[]): Note {
 export function findSameTitle(notes: JoplinNote[], title: string): JoplinNote | undefined {
   return notes.find((n) => sameTitle(n.title, title));
 }
-
-// Joplin filters like `tag:` or `created:` match metadata, not text, so
-// there's nothing to highlight for them. `title:` and `body:` match text.
-const TEXT_FILTERS = new Set(["title", "body", "any"]);
 
 /**
  * The plain words and phrases of a Joplin search query, to find in a note's
