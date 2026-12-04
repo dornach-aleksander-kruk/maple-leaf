@@ -5,6 +5,7 @@ import { configFromEnv, JoplinClient } from "./joplin-client.js";
 import { registerCreateNotebook } from "./tools/create-notebook.js";
 import { registerDeleteNotebook } from "./tools/delete-notebook.js";
 import { registerListNotebooks } from "./tools/list-notebooks.js";
+import { registerSearchNotes } from "./tools/search-notes.js";
 
 // Over stdio, stdout carries the JSON-RPC messages. Never console.log here;
 // use console.error for anything you want to see in the harness's logs.
@@ -19,6 +20,7 @@ const server = new McpServer({
 registerListNotebooks(server, joplin);
 registerCreateNotebook(server, joplin);
 registerDeleteNotebook(server, joplin);
+registerSearchNotes(server, joplin);
 
 const transport = new StdioServerTransport();
 await server.connect(transport);

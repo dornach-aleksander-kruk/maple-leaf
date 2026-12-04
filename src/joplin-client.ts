@@ -7,6 +7,7 @@
 
 import type { Folder } from "./interfaces/folder.js";
 import type { JoplinConfig } from "./interfaces/joplin-config.js";
+import type { JoplinNote } from "./interfaces/joplin-note.js";
 import type { Page } from "./interfaces/page.js";
 
 /** Reads the config from environment variables set in the harness's MCP config. */
@@ -21,6 +22,9 @@ export function configFromEnv(): JoplinConfig {
   const port = process.env.JOPLIN_PORT ?? "41184";
   return { baseUrl: `http://localhost:${port}`, token };
 }
+
+/** The note fields the tools need, including the body for excerpts. */
+const NOTE_FIELDS = "id,title,parent_id,updated_time,body";
 
 export class JoplinClient {
   constructor(private readonly config: JoplinConfig) {}
@@ -88,6 +92,23 @@ export class JoplinClient {
   async countNotes(folderId: string): Promise<number> {
     const notes = await this.getAll<{ id: string }>(`/folders/${folderId}/notes`, { fields: "id" });
     return notes.length;
+  }
+
+  /** The notes directly in a notebook (not in its sub-notebooks, not in the trash). */
+  listNotes(folderId: string): Promise<JoplinNote[]> {
+    return this.getAll<JoplinNote>(`/folders/${folderId}/notes`, { fields: NOTE_FIELDS });
+  }
+
+  /**
+   * One page of notes matching a Joplin search query. Notes in the trash
+   * aren't included. Joplin searches its own index, which catches up with
+   * changes a few seconds after they happen, so a note saved just now may
+   * not be found yet.
+   */
+  searchNotes(query: string, page = 1, limit = 100): Promise<Page<JoplinNote>> {
+    return this.request<Page<JoplinNote>>("GET", "/search", {
+      query: { query, type: "note", fields: NOTE_FIELDS, page: String(page), limit: String(limit) },
+    });
   }
 
   /**

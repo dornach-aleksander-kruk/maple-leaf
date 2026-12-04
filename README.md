@@ -65,13 +65,14 @@ alongside the Web Clipper service in the Joplin desktop app.
 | `list_notebooks` | Lists all notebooks as a tree, with ids and full paths (e.g. `Backend / Node.js`), so the AI can pick the one that fits a note best. Read-only. |
 | `create_notebook` | Creates a notebook, at the top level or inside another one, when nothing existing fits. Refuses to create a duplicate in the same place (`backend` next to `Backend`) and points to the existing notebook instead. |
 | `delete_notebook` | Moves a notebook, with its sub-notebooks and notes, to Joplin's trash. Always asks you to confirm, and asks again if it has notes ("Notebook Kafka has 3 notes. Are you sure…?"). |
+| `search_notes` | Finds notes by words in their title or body ([Joplin search syntax](https://joplinapp.org/help/apps/search/): `"phrases"`, `kafk*`, `-word`), everywhere or inside one notebook. Without a query, lists a notebook's notes. Returns each note's notebook path and a short excerpt. Read-only. |
 
 ## Roadmap
 
 - [x] Project skeleton, MCP server over stdio
 - [x] Connect to the Joplin Data API (token auth)
-- [x] Read tools: list notebooks
-- [ ] Read tools: search notes, get note, list tags
+- [x] Read tools: list notebooks, search notes
+- [ ] Read tools: get note, list tags
 - [x] Write tools: create notebook, delete notebook
 - [ ] Write tools: create note, update note, move note, tag note
 - [x] Tests (against a throwaway Joplin in Docker)
@@ -216,8 +217,11 @@ Vitest ──▶ MCP client ──stdio──▶ dist/index.js ──HTTP──�
   profile and a fixed token (`test-token`). **Nothing from your machine is
   mounted, so the tests can't touch your real notes** — they don't even need
   your Joplin to be running.
-- Tests seed notebooks through the container's Data API, then call Maple Leaf's
-  tools through a real MCP client.
+- Tests seed notebooks and notes through the container's Data API, then call
+  Maple Leaf's tools through a real MCP client.
+- Joplin's search index catches up with new notes 10–20 seconds after they're
+  saved, so the `search_notes` tests seed everything first and wait for the
+  index before they start.
 - Containers are managed by [Testcontainers](https://testcontainers.com), which
   removes them after the run, even if the tests crash or you press Ctrl+C.
 - The first run builds the Joplin image (about half a minute); later runs reuse

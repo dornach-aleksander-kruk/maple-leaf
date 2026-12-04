@@ -7,8 +7,7 @@ import {
   deleteNotebookResultSchema,
   type DeleteNotebookResult,
 } from "../schemas/delete-notebook-result.js";
-
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
+import { errorResult, plural } from "../tool-result.js";
 
 /** The first question, always asked. */
 export function deleteQuestion(path: string, subNotebookCount: number): string {
@@ -24,11 +23,6 @@ export function notesQuestion(path: string, noteCount: number, subNotebookCount:
     `Are you sure you want to delete it?`
   );
 }
-
-const errorResult = (text: string) => ({
-  content: [{ type: "text" as const, text }],
-  isError: true,
-});
 
 export function registerDeleteNotebook(server: McpServer, joplin: JoplinClient) {
   server.registerTool(

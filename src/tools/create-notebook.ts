@@ -4,6 +4,7 @@ import type { JoplinClient } from "../joplin-client.js";
 import { toNotebooks } from "../notebook-tree.js";
 import { createNotebookInputSchema } from "../schemas/create-notebook-input.js";
 import { notebookSchema, type Notebook } from "../schemas/notebook.js";
+import { errorResult } from "../tool-result.js";
 
 /** Titles that differ only in case or surrounding spaces count as the same notebook. */
 const sameTitle = (a: string, b: string) =>
@@ -24,11 +25,6 @@ function notebookWithPath(folders: Folder[], id: string): Notebook {
   if (!notebook) throw new Error(`Notebook ${id} not found`);
   return notebook;
 }
-
-const errorResult = (text: string) => ({
-  content: [{ type: "text" as const, text }],
-  isError: true,
-});
 
 export function registerCreateNotebook(server: McpServer, joplin: JoplinClient) {
   server.registerTool(

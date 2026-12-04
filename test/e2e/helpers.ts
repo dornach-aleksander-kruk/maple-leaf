@@ -50,10 +50,10 @@ function joplinApi(port: number) {
       return ((await response.json()) as { id: string }).id;
     },
 
-    async createNote(title: string, parentId: string): Promise<string> {
+    async createNote(title: string, parentId: string, body = ""): Promise<string> {
       const response = await fetch(url("/notes"), {
         method: "POST",
-        body: JSON.stringify({ title, parent_id: parentId }),
+        body: JSON.stringify({ title, parent_id: parentId, body }),
       });
       if (!response.ok) throw new Error(`createNote failed: ${response.status}`);
       return ((await response.json()) as { id: string }).id;
