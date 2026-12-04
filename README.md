@@ -11,7 +11,7 @@
 
 ---
 
-> **Status:** 🚧 Early days. Nothing works yet — this repo is a learning project.
+> **Status:** 🚧 Work in progress. Eight tools work today, tested against a real Joplin in Docker; more are on the roadmap. Built as a learning project.
 
 ## What is this?
 
