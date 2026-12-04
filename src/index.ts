@@ -2,6 +2,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { configFromEnv, JoplinClient } from "./joplin-client.js";
+import { registerCreateNote } from "./tools/create-note.js";
 import { registerCreateNotebook } from "./tools/create-notebook.js";
 import { registerDeleteNotebook } from "./tools/delete-notebook.js";
 import { registerListNotebooks } from "./tools/list-notebooks.js";
@@ -21,6 +22,7 @@ registerListNotebooks(server, joplin);
 registerCreateNotebook(server, joplin);
 registerDeleteNotebook(server, joplin);
 registerSearchNotes(server, joplin);
+registerCreateNote(server, joplin);
 
 const transport = new StdioServerTransport();
 await server.connect(transport);

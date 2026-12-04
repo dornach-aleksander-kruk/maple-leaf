@@ -36,6 +36,16 @@ export async function startJoplin() {
   return { container, port, api: joplinApi(port) };
 }
 
+/** A note as Joplin stores it, for checking what the tools saved. */
+type StoredNote = {
+  id: string;
+  title: string;
+  body: string;
+  parent_id: string;
+  /** 0, or when the note was moved to the trash. */
+  deleted_time: number;
+};
+
 /** Direct Data API access, for seeding data the way a user would in the app. */
 function joplinApi(port: number) {
   const url = (p: string) => `http://localhost:${port}${p}?token=${TEST_TOKEN}`;
@@ -57,6 +67,26 @@ function joplinApi(port: number) {
       });
       if (!response.ok) throw new Error(`createNote failed: ${response.status}`);
       return ((await response.json()) as { id: string }).id;
+    },
+
+    /**
+     * A note straight from Joplin, to check what really got saved. Notes in
+     * the trash are returned too, with deleted_time set.
+     */
+    async getNote(id: string): Promise<StoredNote> {
+      const fields = "id,title,body,parent_id,deleted_time";
+      const response = await fetch(`${url(`/notes/${id}`)}&fields=${fields}`);
+      if (!response.ok) throw new Error(`getNote failed: ${response.status}`);
+      return (await response.json()) as StoredNote;
+    },
+
+    /** Titles of the notes in a folder (not in the trash), to count what got saved. */
+    async noteTitles(folderId: string): Promise<string[]> {
+      const response = await fetch(`${url(`/folders/${folderId}/notes`)}&fields=title&limit=100`);
+      if (!response.ok) throw new Error(`noteTitles failed: ${response.status}`);
+      return ((await response.json()) as { items: Array<{ title: string }> }).items.map(
+        (n) => n.title
+      );
     },
 
     /** Moves the note to Joplin's trash. */

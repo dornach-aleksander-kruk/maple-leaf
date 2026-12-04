@@ -4,11 +4,8 @@ import type { JoplinClient } from "../joplin-client.js";
 import { toNotebooks } from "../notebook-tree.js";
 import { createNotebookInputSchema } from "../schemas/create-notebook-input.js";
 import { notebookSchema, type Notebook } from "../schemas/notebook.js";
+import { sameTitle } from "../titles.js";
 import { errorResult } from "../tool-result.js";
-
-/** Titles that differ only in case or surrounding spaces count as the same notebook. */
-const sameTitle = (a: string, b: string) =>
-  a.trim().localeCompare(b.trim(), undefined, { sensitivity: "accent" }) === 0;
 
 /**
  * Finds a notebook with the same title under the same parent, if there is one.

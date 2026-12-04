@@ -99,6 +99,20 @@ export class JoplinClient {
     return this.getAll<JoplinNote>(`/folders/${folderId}/notes`, { fields: NOTE_FIELDS });
   }
 
+  /** Creates a note with a Markdown body in the given notebook. */
+  async createNote(title: string, body: string, parentId: string): Promise<JoplinNote> {
+    const created = await this.request<JoplinNote>("POST", "/notes", {
+      body: { title, body, parent_id: parentId },
+    });
+    // The API echoes back many more fields; keep only the ones we use.
+    return {
+      id: created.id,
+      title: created.title,
+      parent_id: created.parent_id,
+      updated_time: created.updated_time,
+    };
+  }
+
   /**
    * One page of notes matching a Joplin search query. Notes in the trash
    * aren't included. Joplin searches its own index, which catches up with

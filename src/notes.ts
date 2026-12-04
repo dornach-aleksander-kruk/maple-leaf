@@ -1,6 +1,7 @@
 import type { JoplinNote } from "./interfaces/joplin-note.js";
 import type { Notebook } from "./schemas/notebook.js";
 import type { Note } from "./schemas/note.js";
+import { sameTitle } from "./titles.js";
 
 /** Shown when a note points at a notebook we don't know (broken data). */
 const UNKNOWN_NOTEBOOK = "(unknown notebook)";
@@ -15,6 +16,14 @@ export function toNote(note: JoplinNote, notebooks: Notebook[]): Note {
     notebookPath: notebook?.path ?? UNKNOWN_NOTEBOOK,
     updatedTime: new Date(note.updated_time).toISOString(),
   };
+}
+
+/**
+ * A note with the same title (case and surrounding spaces ignored), if there
+ * is one. Used to keep the model from saving the same note twice.
+ */
+export function findSameTitle(notes: JoplinNote[], title: string): JoplinNote | undefined {
+  return notes.find((n) => sameTitle(n.title, title));
 }
 
 // Joplin filters like `tag:` or `created:` match metadata, not text, so
