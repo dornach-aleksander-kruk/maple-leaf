@@ -1,5 +1,6 @@
 import { UNKNOWN_NOTEBOOK } from "./constants.js";
 import type { JoplinNote } from "./interfaces/joplin-note.js";
+import type { TodoChanges } from "./interfaces/todo-changes.js";
 import type { TodoFilter } from "./interfaces/todo-filter.js";
 import type { Notebook } from "./schemas/notebook.js";
 import type { Todo } from "./schemas/todo.js";
@@ -53,8 +54,14 @@ export function toTodo(note: JoplinNote, notebooks: Notebook[], now = Date.now()
  * with the same title. A to-do that's already done doesn't count, so
  * recurring tasks ("Pay rent") can be added again once the last one is ticked off.
  */
-export function findTodoDuplicate(notes: JoplinNote[], title: string): JoplinNote | undefined {
-  return notes.find((n) => sameTitle(n.title, title) && !(n.is_todo && n.todo_completed));
+export function findTodoDuplicate(
+  notes: JoplinNote[],
+  title: string,
+  exceptId?: string
+): JoplinNote | undefined {
+  return notes.find(
+    (n) => n.id !== exceptId && sameTitle(n.title, title) && !(n.is_todo && n.todo_completed)
+  );
 }
 
 /**
@@ -84,4 +91,38 @@ export function byDue(a: JoplinNote, b: JoplinNote): number {
   const dueB = b.todo_due || Infinity;
   if (dueA !== dueB) return dueA < dueB ? -1 : 1;
   return a.title.localeCompare(b.title);
+}
+
+/**
+ * The fields to send to Joplin, only for what really changes. Ticking off a
+ * to-do that's already done keeps its original completion time, so calling
+ * update_todo twice does no more than calling it once.
+ */
+export function todoChanges(
+  current: JoplinNote,
+  wanted: { completed?: boolean; due?: string | null; title?: string },
+  now = Date.now()
+): TodoChanges {
+  const changes: TodoChanges = {};
+  if (wanted.title !== undefined && wanted.title !== current.title) changes.title = wanted.title;
+  if (wanted.due !== undefined) {
+    const due = wanted.due === null ? 0 : toDueTime(wanted.due);
+    if (due !== (current.todo_due ?? 0)) changes.todo_due = due;
+  }
+  if (wanted.completed !== undefined && wanted.completed !== Boolean(current.todo_completed)) {
+    changes.todo_completed = wanted.completed ? now : 0;
+  }
+  return changes;
+}
+
+/**
+ * What changed, in words, with the old values, so the model can tell the user
+ * and undo a mistake: `due moved from 2026-12-10T09:00:00+01:00 to none`.
+ */
+export function describeChanges(before: Todo, after: Todo): string[] {
+  const parts: string[] = [];
+  if (before.title !== after.title) parts.push(`renamed from "${before.title}"`);
+  if (before.due !== after.due) parts.push(`due moved from ${before.due ?? "none"} to ${after.due ?? "none"}`);
+  if (before.completed !== after.completed) parts.push(after.completed ? "ticked off as done" : "reopened");
+  return parts;
 }

@@ -10,6 +10,7 @@ import type { Folder } from "./interfaces/folder.js";
 import type { JoplinConfig } from "./interfaces/joplin-config.js";
 import type { JoplinNote } from "./interfaces/joplin-note.js";
 import type { Page } from "./interfaces/page.js";
+import type { TodoChanges } from "./interfaces/todo-changes.js";
 
 /** Reads the config from environment variables set in the harness's MCP config. */
 export function configFromEnv(): JoplinConfig {
@@ -191,6 +192,18 @@ export class JoplinClient {
       todo_due: created.todo_due,
       todo_completed: created.todo_completed,
     };
+  }
+
+  /**
+   * Changes a to-do's title, due time or done state; fields left out stay as
+   * they are. Returns the to-do as saved, read back so the answer shows what
+   * Joplin really stored.
+   */
+  async updateTodo(id: string, changes: TodoChanges): Promise<JoplinNote> {
+    await this.request<JoplinNote>("PUT", `/notes/${id}`, { body: changes });
+    const saved = await this.getNote(id);
+    if (!saved) throw new Error(`To-do ${id} disappeared while it was being updated.`);
+    return saved;
   }
 
   /**
