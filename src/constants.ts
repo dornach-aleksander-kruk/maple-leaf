@@ -16,6 +16,9 @@ export const NOTE_FIELDS = "id,title,parent_id,updated_time,body,is_todo,todo_du
  */
 export const TODO_FIELDS = "id,title,parent_id,updated_time,is_todo,todo_due,todo_completed,deleted_time";
 
+/** The note fields list_trash asks Joplin for: enough to say what it was and when it went. */
+export const TRASH_NOTE_FIELDS = "id,title,parent_id,updated_time,is_todo,deleted_time";
+
 /** Shown by get_note in place of an empty body, so the model doesn't mistake it for a failure. */
 export const EMPTY_NOTE = "(This note is empty.)";
 

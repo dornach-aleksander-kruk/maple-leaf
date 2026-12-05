@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { JoplinNote } from "../../src/interfaces/joplin-note.js";
 import { createTodoInputSchema } from "../../src/schemas/create-todo-input.js";
-import { findTodoDuplicate, toDueTime, toLocalIso, toTodo } from "../../src/todos.js";
+import { toLocalIso } from "../../src/time.js";
+import { findTodoDuplicate, toDueTime, toTodo } from "../../src/todos.js";
 
 const note = (id: string, title: string, extra: Partial<JoplinNote> = {}): JoplinNote => ({
   id,

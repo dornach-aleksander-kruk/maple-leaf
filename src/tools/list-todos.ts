@@ -4,7 +4,8 @@ import type { JoplinClient } from "../joplin-client.js";
 import { descendantIds, toNotebooks } from "../notebook-tree.js";
 import { listTodosInputSchema } from "../schemas/list-todos-input.js";
 import { todoSchema, type Todo } from "../schemas/todo.js";
-import { byDue, filterTodos, toDueTime, toLocalIso, toTodo } from "../todos.js";
+import { toLocalIso } from "../time.js";
+import { byDue, filterTodos, toDueTime, toTodo } from "../todos.js";
 import { errorResult, plural } from "../tool-result.js";
 
 /**

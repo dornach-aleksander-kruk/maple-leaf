@@ -5,7 +5,7 @@
 // terminal: `joplin server start`) on localhost:41184 by default.
 // Every request needs the authorization token passed as `?token=...`.
 
-import { NOTE_FIELDS, TODO_FIELDS } from "./constants.js";
+import { NOTE_FIELDS, TODO_FIELDS, TRASH_NOTE_FIELDS } from "./constants.js";
 import type { Folder } from "./interfaces/folder.js";
 import type { JoplinConfig } from "./interfaces/joplin-config.js";
 import type { JoplinNote } from "./interfaces/joplin-note.js";
@@ -91,6 +91,23 @@ export class JoplinClient {
   /** All notebooks ("folders" in the API), flat. */
   listFolders(): Promise<Folder[]> {
     return this.getAll<Folder>("/folders", { fields: "id,title,parent_id" });
+  }
+
+  /**
+   * Everything needed to show the trash: all notebooks and notes, those in
+   * the trash included (`include_deleted`), with deleted_time set on the
+   * trashed ones. Notebooks that aren't trashed come along too, so the
+   * trashed items' original paths can be worked out.
+   */
+  async listWithTrash(): Promise<{ folders: Folder[]; notes: JoplinNote[] }> {
+    const [folders, notes] = await Promise.all([
+      this.getAll<Folder>("/folders", {
+        fields: "id,title,parent_id,deleted_time",
+        include_deleted: "1",
+      }),
+      this.getAll<JoplinNote>("/notes", { fields: TRASH_NOTE_FIELDS, include_deleted: "1" }),
+    ]);
+    return { folders, notes };
   }
 
   /** Creates a notebook. An empty parentId makes it top level. */
