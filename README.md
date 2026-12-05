@@ -11,7 +11,7 @@
 
 ---
 
-> **Status:** 🚧 Work in progress. Twelve tools work today, tested against a real Joplin in Docker; more are on the roadmap. Built as a learning project.
+> **Status:** 🚧 Work in progress. Thirteen tools work today, tested against a real Joplin in Docker; more are on the roadmap. Built as a learning project.
 
 ## What is this?
 
@@ -73,6 +73,7 @@ alongside the Web Clipper service in the Joplin desktop app.
 | `create_todo` | Adds a task as a Joplin to-do (a note with a checkbox), optionally with a due date and time that Joplin reminds you of ("remind me to renew the cert on Thursday at 9"). Refuses a duplicate of an open to-do or note with the same title in that notebook, but lets you add a recurring task again once the last one is ticked off. |
 | `update_todo` | Ticks a to-do off (or reopens it), moves or removes its due date, or renames it: "I renewed the cert", "push the report to Monday". The answer gives the old values, so a mistake is easy to undo. |
 | `delete_todo` | Moves a to-do to Joplin's trash. Always asks you to confirm first, saying whether it's still open and when it's due ("Delete open to-do Renew cert from Work / Ops, due …?"). Refuses plain notes. |
+| `update_note` | Changes a note (or a to-do's body): renames it, appends text at the end, or replaces one exact passage. Replacing the whole body always asks you to confirm first, since the old text is lost. Can refuse to save if you edited the note in Joplin after the AI read it. |
 | `move_note` | Moves a note to another notebook; its content stays as it is. Checks the notebook exists first (Joplin itself would hide the note in a notebook that doesn't). |
 | `delete_note` | Moves a note to Joplin's trash. Always asks you to confirm first ("Delete note Topics from Backend / Kafka?"). |
 
@@ -82,8 +83,8 @@ alongside the Web Clipper service in the Joplin desktop app.
 - [x] Connect to the Joplin Data API (token auth)
 - [x] Read tools: list notebooks, search notes, get note, list to-dos
 - [ ] Read tools: list tags
-- [x] Write tools: create notebook, delete notebook, create note, create to-do, update to-do, delete to-do, move note, delete note
-- [ ] Write tools: update note, tag note
+- [x] Write tools: create notebook, delete notebook, create note, update note, create to-do, update to-do, delete to-do, move note, delete note
+- [ ] Write tools: tag note
 - [x] Tests (against a throwaway Joplin in Docker)
 - [ ] Install instructions for popular harnesses
 

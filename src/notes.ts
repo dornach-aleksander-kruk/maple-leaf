@@ -1,4 +1,5 @@
 import { EXCERPT_CONTEXT, EXCERPT_LENGTH, TEXT_FILTERS, UNKNOWN_NOTEBOOK } from "./constants.js";
+import type { BodyEdit } from "./interfaces/body-edit.js";
 import type { JoplinNote } from "./interfaces/joplin-note.js";
 import type { SearchTerm } from "./interfaces/search-term.js";
 import type { Notebook } from "./schemas/notebook.js";
@@ -21,8 +22,45 @@ export function toNote(note: JoplinNote, notebooks: Notebook[]): Note {
  * A note with the same title (case and surrounding spaces ignored), if there
  * is one. Used to keep the model from saving the same note twice.
  */
-export function findSameTitle(notes: JoplinNote[], title: string): JoplinNote | undefined {
-  return notes.find((n) => sameTitle(n.title, title));
+export function findSameTitle(
+  notes: JoplinNote[],
+  title: string,
+  exceptId?: string
+): JoplinNote | undefined {
+  return notes.find((n) => n.id !== exceptId && sameTitle(n.title, title));
+}
+
+/**
+ * The body with text added on a new line at the end. Only a single line
+ * break is added, so a "- [ ] item" continues a list at the end of the note;
+ * the model adds an empty line itself when it wants a new paragraph.
+ */
+export function appendText(body: string, text: string): string {
+  if (!body) return text;
+  return body.endsWith("\n") ? body + text : `${body}\n${text}`;
+}
+
+/** How many times `find` occurs in `text`, without overlaps. */
+export function countOccurrences(text: string, find: string): number {
+  return text.split(find).length - 1;
+}
+
+/**
+ * The body with one exact piece of text replaced. It must occur exactly
+ * once: replacing the wrong one of two matches would silently damage the note.
+ */
+export function replaceOnce(body: string, find: string, replaceWith: string): BodyEdit {
+  const count = countOccurrences(body, find);
+  if (count === 0) {
+    return { error: "The text to find isn't in the note. Call get_note and copy it exactly." };
+  }
+  if (count > 1) {
+    return {
+      error: `The text to find occurs ${count} times. Include more of the surrounding text so it's unique.`,
+    };
+  }
+  // A function as the replacement, so "$&" or "$1" in the new text stays as typed.
+  return { body: body.replace(find, () => replaceWith) };
 }
 
 /**

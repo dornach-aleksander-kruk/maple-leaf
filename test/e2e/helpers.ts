@@ -96,6 +96,15 @@ function joplinApi(port: number) {
       return ((await response.json()) as { id: string }).id;
     },
 
+    /** Changes a note's body, like the user editing it in the app. */
+    async editNote(id: string, body: string): Promise<void> {
+      const response = await fetch(url(`/notes/${id}`), {
+        method: "PUT",
+        body: JSON.stringify({ body }),
+      });
+      if (!response.ok) throw new Error(`editNote failed: ${response.status}`);
+    },
+
     /** Ticks a to-do off, like clicking its checkbox in the app. */
     async completeTodo(id: string): Promise<void> {
       const response = await fetch(url(`/notes/${id}`), {

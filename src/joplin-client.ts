@@ -9,6 +9,7 @@ import { NOTE_FIELDS, TODO_FIELDS } from "./constants.js";
 import type { Folder } from "./interfaces/folder.js";
 import type { JoplinConfig } from "./interfaces/joplin-config.js";
 import type { JoplinNote } from "./interfaces/joplin-note.js";
+import type { NoteChanges } from "./interfaces/note-changes.js";
 import type { Page } from "./interfaces/page.js";
 import type { TodoChanges } from "./interfaces/todo-changes.js";
 
@@ -192,6 +193,17 @@ export class JoplinClient {
       todo_due: created.todo_due,
       todo_completed: created.todo_completed,
     };
+  }
+
+  /**
+   * Changes a note's title or body; fields left out stay as they are.
+   * Returns the note as saved, read back so the answer shows what Joplin stored.
+   */
+  async updateNote(id: string, changes: NoteChanges): Promise<JoplinNote> {
+    await this.request<JoplinNote>("PUT", `/notes/${id}`, { body: changes });
+    const saved = await this.getNote(id);
+    if (!saved) throw new Error(`Note ${id} disappeared while it was being updated.`);
+    return saved;
   }
 
   /**
