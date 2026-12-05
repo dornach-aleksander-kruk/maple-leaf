@@ -86,11 +86,11 @@ function joplinApi(port: number) {
       return (await response.json()) as StoredNote;
     },
 
-    /** Creates a to-do, the way the user would add one in the app. */
-    async createTodo(title: string, parentId: string): Promise<string> {
+    /** Creates a to-do, the way the user would add one in the app. due is ms since the epoch. */
+    async createTodo(title: string, parentId: string, due = 0): Promise<string> {
       const response = await fetch(url("/notes"), {
         method: "POST",
-        body: JSON.stringify({ title, parent_id: parentId, is_todo: 1 }),
+        body: JSON.stringify({ title, parent_id: parentId, is_todo: 1, todo_due: due }),
       });
       if (!response.ok) throw new Error(`createTodo failed: ${response.status}`);
       return ((await response.json()) as { id: string }).id;

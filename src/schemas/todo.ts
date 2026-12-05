@@ -12,6 +12,7 @@ export const todoSchema = z.object({
     .nullable()
     .describe("When it's due, ISO 8601 in the user's local time zone, or null for no due date"),
   completed: z.boolean(),
+  overdue: z.boolean().describe("Open and its due time has passed"),
   updatedTime: z.string().describe("When the to-do last changed, ISO 8601"),
 });
 

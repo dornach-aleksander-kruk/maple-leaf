@@ -9,6 +9,7 @@ import { registerDeleteNote } from "./tools/delete-note.js";
 import { registerDeleteNotebook } from "./tools/delete-notebook.js";
 import { registerGetNote } from "./tools/get-note.js";
 import { registerListNotebooks } from "./tools/list-notebooks.js";
+import { registerListTodos } from "./tools/list-todos.js";
 import { registerMoveNote } from "./tools/move-note.js";
 import { registerSearchNotes } from "./tools/search-notes.js";
 
@@ -27,6 +28,7 @@ registerCreateNotebook(server, joplin);
 registerDeleteNotebook(server, joplin);
 registerSearchNotes(server, joplin);
 registerGetNote(server, joplin);
+registerListTodos(server, joplin);
 registerCreateNote(server, joplin);
 registerCreateTodo(server, joplin);
 registerMoveNote(server, joplin);

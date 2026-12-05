@@ -1,5 +1,6 @@
 import { UNKNOWN_NOTEBOOK } from "./constants.js";
 import type { JoplinNote } from "./interfaces/joplin-note.js";
+import type { TodoFilter } from "./interfaces/todo-filter.js";
 import type { Notebook } from "./schemas/notebook.js";
 import type { Todo } from "./schemas/todo.js";
 import { sameTitle } from "./titles.js";
@@ -29,8 +30,11 @@ export function toLocalIso(ms: number): string {
  */
 export const toDueTime = (due: string): number => new Date(due).getTime();
 
-/** A Joplin to-do as the tools return it, with its notebook's full path. */
-export function toTodo(note: JoplinNote, notebooks: Notebook[]): Todo {
+/**
+ * A Joplin to-do as the tools return it, with its notebook's full path.
+ * `now` is a parameter so tests can pin the clock for `overdue`.
+ */
+export function toTodo(note: JoplinNote, notebooks: Notebook[], now = Date.now()): Todo {
   const notebook = notebooks.find((n) => n.id === note.parent_id);
   return {
     id: note.id,
@@ -39,6 +43,7 @@ export function toTodo(note: JoplinNote, notebooks: Notebook[]): Todo {
     notebookPath: notebook?.path ?? UNKNOWN_NOTEBOOK,
     due: note.todo_due ? toLocalIso(note.todo_due) : null,
     completed: Boolean(note.todo_completed),
+    overdue: !note.todo_completed && Boolean(note.todo_due) && note.todo_due! < now,
     updatedTime: new Date(note.updated_time).toISOString(),
   };
 }
@@ -50,4 +55,33 @@ export function toTodo(note: JoplinNote, notebooks: Notebook[]): Todo {
  */
 export function findTodoDuplicate(notes: JoplinNote[], title: string): JoplinNote | undefined {
   return notes.find((n) => sameTitle(n.title, title) && !(n.is_todo && n.todo_completed));
+}
+
+/**
+ * The to-dos that pass the filter. With dueBefore, to-dos without a due date
+ * are left out: "what's due this week" shouldn't list tasks with no date.
+ */
+export function filterTodos(todos: JoplinNote[], filter: TodoFilter): JoplinNote[] {
+  return todos.filter((t) => {
+    const done = Boolean(t.todo_completed);
+    if (filter.status === "open" && done) return false;
+    if (filter.status === "done" && !done) return false;
+    if (filter.notebookIds && !filter.notebookIds.has(t.parent_id)) return false;
+    if (filter.dueBefore !== undefined && !(t.todo_due && t.todo_due < filter.dueBefore)) {
+      return false;
+    }
+    return true;
+  });
+}
+
+/**
+ * Soonest due first, so overdue and urgent tasks are on top; to-dos without
+ * a due date go last. Ties (and the no-date group) by title, so the order
+ * doesn't jump around between calls.
+ */
+export function byDue(a: JoplinNote, b: JoplinNote): number {
+  const dueA = a.todo_due || Infinity;
+  const dueB = b.todo_due || Infinity;
+  if (dueA !== dueB) return dueA < dueB ? -1 : 1;
+  return a.title.localeCompare(b.title);
 }

@@ -5,7 +5,7 @@
 // terminal: `joplin server start`) on localhost:41184 by default.
 // Every request needs the authorization token passed as `?token=...`.
 
-import { NOTE_FIELDS } from "./constants.js";
+import { NOTE_FIELDS, TODO_FIELDS } from "./constants.js";
 import type { Folder } from "./interfaces/folder.js";
 import type { JoplinConfig } from "./interfaces/joplin-config.js";
 import type { JoplinNote } from "./interfaces/joplin-note.js";
@@ -109,6 +109,16 @@ export class JoplinClient {
   /** The notes directly in a notebook (not in its sub-notebooks, not in the trash). */
   listNotes(folderId: string): Promise<JoplinNote[]> {
     return this.getAll<JoplinNote>(`/folders/${folderId}/notes`, { fields: NOTE_FIELDS });
+  }
+
+  /**
+   * All to-dos, in every notebook, not in the trash. The API can't filter
+   * notes by type, so this fetches every note (without the body, to keep it
+   * light) and keeps the to-dos.
+   */
+  async listTodos(): Promise<JoplinNote[]> {
+    const notes = await this.getAll<JoplinNote>("/notes", { fields: TODO_FIELDS });
+    return notes.filter((n) => n.is_todo && !n.deleted_time);
   }
 
   /**
