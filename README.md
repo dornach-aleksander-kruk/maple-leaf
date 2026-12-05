@@ -11,7 +11,7 @@
 
 ---
 
-> **Status:** 🚧 Work in progress. Eleven tools work today, tested against a real Joplin in Docker; more are on the roadmap. Built as a learning project.
+> **Status:** 🚧 Work in progress. Twelve tools work today, tested against a real Joplin in Docker; more are on the roadmap. Built as a learning project.
 
 ## What is this?
 
@@ -72,6 +72,7 @@ alongside the Web Clipper service in the Joplin desktop app.
 | `create_note` | Saves a new note with a Markdown body in a notebook. Refuses a second note with the same title in the same notebook (e.g. when the AI retries) and points to the existing one. |
 | `create_todo` | Adds a task as a Joplin to-do (a note with a checkbox), optionally with a due date and time that Joplin reminds you of ("remind me to renew the cert on Thursday at 9"). Refuses a duplicate of an open to-do or note with the same title in that notebook, but lets you add a recurring task again once the last one is ticked off. |
 | `update_todo` | Ticks a to-do off (or reopens it), moves or removes its due date, or renames it: "I renewed the cert", "push the report to Monday". The answer gives the old values, so a mistake is easy to undo. |
+| `delete_todo` | Moves a to-do to Joplin's trash. Always asks you to confirm first, saying whether it's still open and when it's due ("Delete open to-do Renew cert from Work / Ops, due …?"). Refuses plain notes. |
 | `move_note` | Moves a note to another notebook; its content stays as it is. Checks the notebook exists first (Joplin itself would hide the note in a notebook that doesn't). |
 | `delete_note` | Moves a note to Joplin's trash. Always asks you to confirm first ("Delete note Topics from Backend / Kafka?"). |
 
@@ -81,7 +82,7 @@ alongside the Web Clipper service in the Joplin desktop app.
 - [x] Connect to the Joplin Data API (token auth)
 - [x] Read tools: list notebooks, search notes, get note, list to-dos
 - [ ] Read tools: list tags
-- [x] Write tools: create notebook, delete notebook, create note, create to-do, update to-do, move note, delete note
+- [x] Write tools: create notebook, delete notebook, create note, create to-do, update to-do, delete to-do, move note, delete note
 - [ ] Write tools: update note, tag note
 - [x] Tests (against a throwaway Joplin in Docker)
 - [ ] Install instructions for popular harnesses
@@ -151,7 +152,7 @@ the Joplin token, remove it and add it again.
 
 **Without these rules, deleting may not work.** Claude Code checks every
 tool call with its own permissions before Maple Leaf sees it. In auto mode it
-blocks `delete_notebook` and `delete_note` outright as destructive actions, so
+blocks `delete_notebook`, `delete_note` and `delete_todo` outright as destructive actions, so
 Maple Leaf never gets to ask you anything.
 
 Add an allow rule to `~/.claude/settings.json`, merging it with what's
@@ -160,7 +161,11 @@ already there:
 ```json
 {
   "permissions": {
-    "allow": ["mcp__maple-leaf__delete_notebook", "mcp__maple-leaf__delete_note"]
+    "allow": [
+      "mcp__maple-leaf__delete_notebook",
+      "mcp__maple-leaf__delete_note",
+      "mcp__maple-leaf__delete_todo"
+    ]
   }
 }
 ```
@@ -181,7 +186,7 @@ confirmation entirely.
   reconnect the server from `/mcp`, so it picks up the new build.
 - When the AI wants to delete something, Claude Code shows Maple Leaf's
   question in a dialog. Tick the box and accept to confirm; anything else
-  (decline, Esc, no answer within 10 minutes) keeps the notebook or note. If
+  (decline, Esc, no answer within 10 minutes) keeps the notebook, note or to-do. If
   no dialog shows up and the delete is "blocked" or "denied", the allow rule
   from [step 4](#4-allow-the-delete-tools-required-for-deleting) is missing.
 - Claude Code loads MCP servers when a session starts, so a session that was

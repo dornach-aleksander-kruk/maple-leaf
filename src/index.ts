@@ -7,6 +7,7 @@ import { registerCreateNotebook } from "./tools/create-notebook.js";
 import { registerCreateTodo } from "./tools/create-todo.js";
 import { registerDeleteNote } from "./tools/delete-note.js";
 import { registerDeleteNotebook } from "./tools/delete-notebook.js";
+import { registerDeleteTodo } from "./tools/delete-todo.js";
 import { registerGetNote } from "./tools/get-note.js";
 import { registerListNotebooks } from "./tools/list-notebooks.js";
 import { registerListTodos } from "./tools/list-todos.js";
@@ -35,6 +36,7 @@ registerCreateTodo(server, joplin);
 registerUpdateTodo(server, joplin);
 registerMoveNote(server, joplin);
 registerDeleteNote(server, joplin);
+registerDeleteTodo(server, joplin);
 
 const transport = new StdioServerTransport();
 await server.connect(transport);
