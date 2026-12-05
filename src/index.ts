@@ -4,6 +4,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { configFromEnv, JoplinClient } from "./joplin-client.js";
 import { registerCreateNote } from "./tools/create-note.js";
 import { registerCreateNotebook } from "./tools/create-notebook.js";
+import { registerCreateTodo } from "./tools/create-todo.js";
 import { registerDeleteNote } from "./tools/delete-note.js";
 import { registerDeleteNotebook } from "./tools/delete-notebook.js";
 import { registerGetNote } from "./tools/get-note.js";
@@ -27,6 +28,7 @@ registerDeleteNotebook(server, joplin);
 registerSearchNotes(server, joplin);
 registerGetNote(server, joplin);
 registerCreateNote(server, joplin);
+registerCreateTodo(server, joplin);
 registerMoveNote(server, joplin);
 registerDeleteNote(server, joplin);
 

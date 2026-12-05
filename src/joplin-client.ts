@@ -159,6 +159,31 @@ export class JoplinClient {
   }
 
   /**
+   * Creates a to-do: in Joplin that's a note with is_todo set, shown with a
+   * checkbox. With a due time (milliseconds since the epoch) Joplin also
+   * shows a reminder when it's due.
+   */
+  async createTodo(
+    title: string,
+    body: string,
+    parentId: string,
+    dueTime?: number
+  ): Promise<JoplinNote> {
+    const created = await this.request<JoplinNote>("POST", "/notes", {
+      body: { title, body, parent_id: parentId, is_todo: 1, todo_due: dueTime ?? 0 },
+    });
+    return {
+      id: created.id,
+      title: created.title,
+      parent_id: created.parent_id,
+      updated_time: created.updated_time,
+      is_todo: created.is_todo,
+      todo_due: created.todo_due,
+      todo_completed: created.todo_completed,
+    };
+  }
+
+  /**
    * One page of notes matching a Joplin search query. Notes in the trash
    * aren't included. Joplin searches its own index, which catches up with
    * changes a few seconds after they happen, so a note saved just now may

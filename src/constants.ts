@@ -4,8 +4,11 @@
 /** How long to wait for the user to answer a confirmation prompt before giving up (and not deleting). */
 export const ANSWER_TIMEOUT_MS = 10 * 60 * 1000;
 
-/** The note fields the tools ask Joplin for, including the body for excerpts. */
-export const NOTE_FIELDS = "id,title,parent_id,updated_time,body";
+/**
+ * The note fields the tools ask Joplin for, including the body for excerpts
+ * and the to-do flags (a Joplin to-do is a note with is_todo set).
+ */
+export const NOTE_FIELDS = "id,title,parent_id,updated_time,body,is_todo,todo_due,todo_completed";
 
 /** Shown by get_note in place of an empty body, so the model doesn't mistake it for a failure. */
 export const EMPTY_NOTE = "(This note is empty.)";

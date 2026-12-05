@@ -44,6 +44,12 @@ type StoredNote = {
   parent_id: string;
   /** 0, or when the note was moved to the trash. */
   deleted_time: number;
+  /** 1 for a to-do, 0 for a plain note. */
+  is_todo: number;
+  /** When a to-do is due (ms since the epoch), 0 for no due date. */
+  todo_due: number;
+  /** When a to-do was ticked off (ms since the epoch), 0 while it's open. */
+  todo_completed: number;
 };
 
 /** Direct Data API access, for seeding data the way a user would in the app. */
@@ -74,10 +80,29 @@ function joplinApi(port: number) {
      * the trash are returned too, with deleted_time set.
      */
     async getNote(id: string): Promise<StoredNote> {
-      const fields = "id,title,body,parent_id,deleted_time";
+      const fields = "id,title,body,parent_id,deleted_time,is_todo,todo_due,todo_completed";
       const response = await fetch(`${url(`/notes/${id}`)}&fields=${fields}`);
       if (!response.ok) throw new Error(`getNote failed: ${response.status}`);
       return (await response.json()) as StoredNote;
+    },
+
+    /** Creates a to-do, the way the user would add one in the app. */
+    async createTodo(title: string, parentId: string): Promise<string> {
+      const response = await fetch(url("/notes"), {
+        method: "POST",
+        body: JSON.stringify({ title, parent_id: parentId, is_todo: 1 }),
+      });
+      if (!response.ok) throw new Error(`createTodo failed: ${response.status}`);
+      return ((await response.json()) as { id: string }).id;
+    },
+
+    /** Ticks a to-do off, like clicking its checkbox in the app. */
+    async completeTodo(id: string): Promise<void> {
+      const response = await fetch(url(`/notes/${id}`), {
+        method: "PUT",
+        body: JSON.stringify({ todo_completed: Date.now() }),
+      });
+      if (!response.ok) throw new Error(`completeTodo failed: ${response.status}`);
     },
 
     /** Titles of the notes in a folder (not in the trash), to count what got saved. */
