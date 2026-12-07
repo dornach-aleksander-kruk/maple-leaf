@@ -123,6 +123,22 @@ function joplinApi(port: number) {
       );
     },
 
+    /** Creates a tag, the way the user would add one in the app. */
+    async createTag(title: string): Promise<string> {
+      const response = await fetch(url("/tags"), { method: "POST", body: JSON.stringify({ title }) });
+      if (!response.ok) throw new Error(`createTag failed: ${response.status}`);
+      return ((await response.json()) as { id: string }).id;
+    },
+
+    /** Puts a tag on a note. */
+    async tagNote(tagId: string, noteId: string): Promise<void> {
+      const response = await fetch(url(`/tags/${tagId}/notes`), {
+        method: "POST",
+        body: JSON.stringify({ id: noteId }),
+      });
+      if (!response.ok) throw new Error(`tagNote failed: ${response.status}`);
+    },
+
     /** Moves the note to Joplin's trash. */
     async trashNote(id: string): Promise<void> {
       const response = await fetch(url(`/notes/${id}`), { method: "DELETE" });

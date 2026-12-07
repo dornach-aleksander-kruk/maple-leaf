@@ -9,6 +9,7 @@ import { NOTE_FIELDS, TODO_FIELDS, TRASH_NOTE_FIELDS } from "./constants.js";
 import type { Folder } from "./interfaces/folder.js";
 import type { JoplinConfig } from "./interfaces/joplin-config.js";
 import type { JoplinNote } from "./interfaces/joplin-note.js";
+import type { JoplinTag } from "./interfaces/joplin-tag.js";
 import type { NoteChanges } from "./interfaces/note-changes.js";
 import type { Page } from "./interfaces/page.js";
 import type { TodoChanges } from "./interfaces/todo-changes.js";
@@ -108,6 +109,23 @@ export class JoplinClient {
       this.getAll<JoplinNote>("/notes", { fields: TRASH_NOTE_FIELDS, include_deleted: "1" }),
     ]);
     return { folders, notes };
+  }
+
+  /** All tags. */
+  listTags(): Promise<JoplinTag[]> {
+    return this.getAll<JoplinTag>("/tags", { fields: "id,title" });
+  }
+
+  /**
+   * How many notes (to-dos included) have a tag. Notes in the trash keep
+   * their tags but don't count: to the user they're gone. deleted_time is
+   * asked for so we can tell, whether or not Joplin leaves them out itself.
+   */
+  async countTaggedNotes(tagId: string): Promise<number> {
+    const notes = await this.getAll<{ id: string; deleted_time?: number }>(`/tags/${tagId}/notes`, {
+      fields: "id,deleted_time",
+    });
+    return notes.filter((n) => !n.deleted_time).length;
   }
 
   /** Creates a notebook. An empty parentId makes it top level. */

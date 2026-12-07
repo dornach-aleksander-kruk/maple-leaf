@@ -70,6 +70,7 @@ alongside the Web Clipper service in the Joplin desktop app.
 | `get_note` | Reads one note in full: title, notebook path and the whole Markdown body, for when a search excerpt isn't enough ("what's on my to-do list?"). Read-only. |
 | `list_todos` | Lists your to-dos, soonest due first, with notebook paths, due times and an overdue flag: "what do I have to do this week?". Open ones by default; can show done ones too, limit to one notebook (with sub-notebooks) or to what's due before a given time. Read-only. |
 | `list_trash` | Shows what's in Joplin's trash, newest first: deleted notebooks (with how many notes went with them), notes and to-dos, each with where it was and when it was deleted. Handy for "where did my note go?". Read-only. |
+| `list_tags` | Lists all tags A–Z with how many notes each has (trash not counted), so the AI reuses an existing tag instead of making a near duplicate, or checks a tag's exact name before searching with `tag:`. Read-only. |
 | `create_note` | Saves a new note with a Markdown body in a notebook. Refuses a second note with the same title in the same notebook (e.g. when the AI retries) and points to the existing one. |
 | `create_todo` | Adds a task as a Joplin to-do (a note with a checkbox), optionally with a due date and time that Joplin reminds you of ("remind me to renew the cert on Thursday at 9"). Refuses a duplicate of an open to-do or note with the same title in that notebook, but lets you add a recurring task again once the last one is ticked off. |
 | `update_todo` | Ticks a to-do off (or reopens it), moves or removes its due date, or renames it: "I renewed the cert", "push the report to Monday". The answer gives the old values, so a mistake is easy to undo. |
@@ -82,8 +83,7 @@ alongside the Web Clipper service in the Joplin desktop app.
 
 - [x] Project skeleton, MCP server over stdio
 - [x] Connect to the Joplin Data API (token auth)
-- [x] Read tools: list notebooks, search notes, get note, list to-dos, list trash
-- [ ] Read tools: list tags
+- [x] Read tools: list notebooks, search notes, get note, list to-dos, list trash, list tags
 - [x] Write tools: create notebook, delete notebook, create note, update note, create to-do, update to-do, delete to-do, move note, delete note
 - [ ] Write tools: tag note
 - [x] Tests (against a throwaway Joplin in Docker)
