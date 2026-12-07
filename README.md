@@ -11,13 +11,21 @@
 
 ---
 
-> **Status:** 🚧 Work in progress. Fourteen tools work today, tested against a real Joplin in Docker; more are on the roadmap. Built as a learning project.
+> **Status:** Seventeen tools for notebooks, notes, to-dos, tags and the trash, tested against a real Joplin in Docker. Supported harnesses: Claude Code, OpenCode and VS Code (GitHub Copilot). Built as a learning project.
 
 ## What is this?
 
 Maple Leaf is an [MCP](https://modelcontextprotocol.io) server that lets AI harnesses
-(Claude Desktop, Claude Code, Cursor, Zed, and anything else that speaks MCP)
 search, read and write notes in Joplin.
+
+It supports three harnesses, each with its own install guide below:
+
+- [Claude Code](#claude-code)
+- [OpenCode](#opencode)
+- [VS Code with GitHub Copilot](#vs-code-github-copilot)
+
+Other MCP clients may work too, but they aren't tested. To delete anything,
+the client must support MCP elicitation (see [Design decisions](#design-decisions)).
 
 ### Where does the name come from?
 
@@ -37,7 +45,7 @@ the wheel works. Expect clear code, small steps and plenty of comments.
 ```
 ┌──────────────┐   MCP    ┌───────────┐  HTTP + token  ┌──────────────────┐
 │  AI harness  │ ───────▶ │Maple Leaf │ ─────────────▶ │  Joplin Data API │
-│ (Claude, …)  │ ◀─────── │           │ ◀───────────── │  localhost:41184 │
+│              │ ◀─────── │           │ ◀───────────── │  localhost:41184 │
 └──────────────┘          └───────────┘                └──────────────────┘
 ```
 
@@ -90,7 +98,10 @@ alongside the Web Clipper service in the Joplin desktop app.
 - [x] Read tools: list notebooks, search notes, get note, list to-dos, list trash, list tags
 - [x] Write tools: create notebook, delete notebook, create note, update note, create to-do, update to-do, delete to-do, move note, delete note, tag note, untag note, delete tag
 - [x] Tests (against a throwaway Joplin in Docker)
-- [ ] Install instructions for popular harnesses
+- [ ] Install guides: Claude Code, OpenCode, VS Code (GitHub Copilot)
+
+Maybe later: restore from the trash, hide private notes by tag, publish to
+npm, CI on GitHub Actions.
 
 ## Requirements
 
@@ -124,7 +135,27 @@ pnpm build
 - **Terminal app:** run `joplin server start` in a separate terminal and leave
   it running.
 
-### 3. Add it to Claude Code
+### 3. Connect your harness
+
+Follow the guide for yours: [Claude Code](#claude-code),
+[OpenCode](#opencode) or [VS Code](#vs-code-github-copilot). Each one needs
+the absolute path to `dist/index.js` and the Joplin token.
+
+### Good to know (all harnesses)
+
+- **After changing the code, run `pnpm build`.** Harnesses run
+  `dist/index.js`, not the TypeScript sources. Then restart the server in
+  your harness so it picks up the new build.
+- When the AI wants to delete something, Maple Leaf asks **you** in a prompt
+  the harness shows. Tick the box and accept to confirm; anything else
+  (decline, cancel, no answer within 10 minutes) keeps it.
+- With the terminal app, avoid editing notes in interactive `joplin` while
+  `joplin server start` is running. Both use the same SQLite database. One-off
+  read commands are fine.
+
+## Claude Code
+
+### Add the server
 
 From the `maple-leaf` directory:
 
@@ -153,7 +184,7 @@ Postgres indexes?"*. Claude asks for permission the first time it calls a tool.
 To remove it: `claude mcp remove maple-leaf --scope user`. If you regenerate
 the Joplin token, remove it and add it again.
 
-### 4. Allow the delete tools (required for deleting)
+### Allow the delete tools (required for deleting)
 
 **Without these rules, deleting may not work.** Claude Code checks every
 tool call with its own permissions before Maple Leaf sees it. In auto mode it
@@ -187,19 +218,22 @@ confirmation entirely.
 
 ### Good to know
 
-- **After changing the code, run `pnpm build`.** Claude Code runs
-  `dist/index.js`, not the TypeScript sources. Then start a new session, or
-  reconnect the server from `/mcp`, so it picks up the new build.
+- After `pnpm build`, start a new session, or reconnect the server from
+  `/mcp`, so it picks up the new build.
 - When the AI wants to delete something, Claude Code shows Maple Leaf's
-  question in a dialog. Tick the box and accept to confirm; anything else
-  (decline, Esc, no answer within 10 minutes) keeps the notebook, note or to-do. If
-  no dialog shows up and the delete is "blocked" or "denied", the allow rule
-  from [step 4](#4-allow-the-delete-tools-required-for-deleting) is missing.
+  question in a dialog. If no dialog shows up and the delete is "blocked" or
+  "denied", the allow rule from
+  [the step above](#allow-the-delete-tools-required-for-deleting) is missing.
 - Claude Code loads MCP servers when a session starts, so a session that was
   already open won't see a newly added server.
-- With the terminal app, avoid editing notes in interactive `joplin` while
-  `joplin server start` is running. Both use the same SQLite database. One-off
-  read commands are fine.
+
+## OpenCode
+
+Install guide coming soon.
+
+## VS Code (GitHub Copilot)
+
+Install guide coming soon.
 
 ## Development
 
