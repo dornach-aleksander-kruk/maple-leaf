@@ -319,7 +319,74 @@ Maple Leaf and its confirmation entirely.
 
 ## VS Code (GitHub Copilot)
 
-Install guide coming soon.
+This guide is for chat sessions running on the Copilot harness. VS Code's
+older `mcp.json` files (`servers` format, the "Local" harness) are
+deprecated and due to be removed in February 2027, so they aren't covered
+here.
+
+### Add the server
+
+Copilot reads its MCP servers from `~/.copilot/mcp-config.json` (or
+`$COPILOT_HOME/mcp-config.json` if you set `COPILOT_HOME`). Create the file,
+or merge this into it:
+
+```json
+{
+  "mcpServers": {
+    "maple-leaf": {
+      "type": "stdio",
+      "command": "/absolute/path/to/node",
+      "args": ["/absolute/path/to/maple-leaf/dist/index.js"],
+      "env": {
+        "JOPLIN_TOKEN": "<your token>"
+      },
+      "tools": ["*"]
+    }
+  }
+}
+```
+
+- Get the two paths with `which node` and, from the `maple-leaf` directory,
+  `echo "$(pwd)/dist/index.js"`. Use the full path to `node`: VS Code
+  started from the desktop may not have your shell's `PATH` (nvm, Volta, …).
+- The token stays in your home directory, outside any repo. **Don't put this
+  in a workspace `.mcp.json` or `.vscode/mcp.json`**: those live in the repo,
+  token included.
+- To keep the token out of the file, write `"JOPLIN_TOKEN": "${JOPLIN_TOKEN}"`
+  and set the variable where VS Code can see it (e.g. your shell profile, then
+  start `code` from that shell). Use the braces: a bare `$JOPLIN_TOKEN` is
+  taken literally.
+- If Joplin's Data API uses a port other than 41184, add
+  `"JOPLIN_PORT": "<port>"` to `env`.
+
+You can also run **MCP: Add Server** from the Command Palette and choose
+**Copilot Global**; it writes to the same file.
+
+Then open Copilot Chat and ask something like *"Which of my Joplin notebooks
+fits a note about Postgres indexes?"*. Maple Leaf's tools show up in the
+chat's tools picker.
+
+To remove it, delete the `maple-leaf` entry from the file.
+
+### Permissions
+
+With the default **Manual permissions**, VS Code asks before each tool call
+(**Allow Once**, or **In this Session** / **Always Allow** from the
+dropdown). Choosing **Always Allow** for the read-only tools (`list_*`,
+`search_notes`, `get_note`) saves you the clicks.
+
+For deleting, VS Code asks first, then Maple Leaf asks again in its own
+form. Even with **Allow all**, which skips VS Code's confirmations, Maple
+Leaf's own question still comes, and the AI can't answer it for you.
+
+### Good to know
+
+- Maple Leaf's delete confirmation needs an active chat turn. In
+  **Autopilot**, VS Code cancels such requests, so Maple Leaf deletes
+  nothing there: run deletes in a normal chat turn.
+- To see Maple Leaf's logs, run **MCP: List Servers**, pick `maple-leaf` and
+  choose **Show Output**. After `pnpm build`, stop the server and start it
+  again from the same menu so it picks up the new build.
 
 ## Development
 
