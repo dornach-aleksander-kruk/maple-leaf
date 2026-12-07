@@ -144,6 +144,11 @@ export class JoplinClient {
     await this.request<unknown>("POST", `/tags/${tagId}/notes`, { body: { id: noteId } });
   }
 
+  /** Takes a tag off a note. The tag itself stays, even if no note has it any more. */
+  async removeTagFromNote(tagId: string, noteId: string): Promise<void> {
+    await this.request<void>("DELETE", `/tags/${tagId}/notes/${noteId}`);
+  }
+
   /** Creates a notebook. An empty parentId makes it top level. */
   async createFolder(title: string, parentId = ""): Promise<Folder> {
     const created = await this.request<Folder>("POST", "/folders", {

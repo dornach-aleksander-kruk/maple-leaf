@@ -78,6 +78,7 @@ alongside the Web Clipper service in the Joplin desktop app.
 | `update_note` | Changes a note (or a to-do's body): renames it, appends text at the end, or replaces one exact passage. Replacing the whole body always asks you to confirm first, since the old text is lost. Can refuse to save if you edited the note in Joplin after the AI read it. |
 | `move_note` | Moves a note to another notebook; its content stays as it is. Checks the notebook exists first (Joplin itself would hide the note in a notebook that doesn't). |
 | `tag_note` | Puts one or more tags on a note or to-do. Reuses an existing tag whatever its case (`Kafka` finds `kafka`) and creates the ones that don't exist yet, saying which are new so near duplicates stand out. Tagging twice changes nothing. |
+| `untag_note` | Takes one or more tags off a note or to-do ("it's not a draft any more"). The note's content and the tag itself stay; other notes keep their tags. |
 | `delete_note` | Moves a note to Joplin's trash. Always asks you to confirm first ("Delete note Topics from Backend / Kafka?"). |
 
 ## Roadmap
@@ -85,8 +86,7 @@ alongside the Web Clipper service in the Joplin desktop app.
 - [x] Project skeleton, MCP server over stdio
 - [x] Connect to the Joplin Data API (token auth)
 - [x] Read tools: list notebooks, search notes, get note, list to-dos, list trash, list tags
-- [x] Write tools: create notebook, delete notebook, create note, update note, create to-do, update to-do, delete to-do, move note, delete note
-- [ ] Write tools: tag note
+- [x] Write tools: create notebook, delete notebook, create note, update note, create to-do, update to-do, delete to-do, move note, delete note, tag note, untag note
 - [x] Tests (against a throwaway Joplin in Docker)
 - [ ] Install instructions for popular harnesses
 

@@ -53,3 +53,22 @@ export function planTagging(names: string[], allTags: JoplinTag[], noteTags: Jop
   }
   return plan;
 }
+
+/** What untag_note has to do for each requested name. */
+export interface UntaggingPlan {
+  /** Tags on the note to take off. */
+  remove: JoplinTag[];
+  /** Requested names the note doesn't have: nothing to do. */
+  notOnNote: string[];
+}
+
+/** Matches the requested names against the note's tags, ignoring case. */
+export function planUntagging(names: string[], noteTags: JoplinTag[]): UntaggingPlan {
+  const plan: UntaggingPlan = { remove: [], notOnNote: [] };
+  for (const name of uniqueTagNames(names)) {
+    const onNote = noteTags.find((t) => sameTitle(t.title, name));
+    if (onNote) plan.remove.push(onNote);
+    else plan.notOnNote.push(name);
+  }
+  return plan;
+}
