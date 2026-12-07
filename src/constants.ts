@@ -37,3 +37,6 @@ export const EXCERPT_CONTEXT = 40;
  * metadata, so there's nothing to highlight for them.
  */
 export const TEXT_FILTERS = new Set(["title", "body", "any"]);
+
+/** Most tags tag_note and untag_note take in one call; more is likely a mistake. */
+export const MAX_TAGS_PER_CALL = 20;

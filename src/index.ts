@@ -15,6 +15,7 @@ import { registerListTodos } from "./tools/list-todos.js";
 import { registerListTrash } from "./tools/list-trash.js";
 import { registerMoveNote } from "./tools/move-note.js";
 import { registerSearchNotes } from "./tools/search-notes.js";
+import { registerTagNote } from "./tools/tag-note.js";
 import { registerUpdateNote } from "./tools/update-note.js";
 import { registerUpdateTodo } from "./tools/update-todo.js";
 
@@ -41,6 +42,7 @@ registerUpdateNote(server, joplin);
 registerCreateTodo(server, joplin);
 registerUpdateTodo(server, joplin);
 registerMoveNote(server, joplin);
+registerTagNote(server, joplin);
 registerDeleteNote(server, joplin);
 registerDeleteTodo(server, joplin);
 

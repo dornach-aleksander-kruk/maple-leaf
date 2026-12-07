@@ -128,6 +128,22 @@ export class JoplinClient {
     return notes.filter((n) => !n.deleted_time).length;
   }
 
+  /** The tags on one note. */
+  listNoteTags(noteId: string): Promise<JoplinTag[]> {
+    return this.getAll<JoplinTag>(`/notes/${noteId}/tags`, { fields: "id,title" });
+  }
+
+  /** Creates a tag that isn't on any note yet. */
+  async createTag(title: string): Promise<JoplinTag> {
+    const created = await this.request<JoplinTag>("POST", "/tags", { body: { title } });
+    return { id: created.id, title: created.title };
+  }
+
+  /** Puts a tag on a note. */
+  async addTagToNote(tagId: string, noteId: string): Promise<void> {
+    await this.request<unknown>("POST", `/tags/${tagId}/notes`, { body: { id: noteId } });
+  }
+
   /** Creates a notebook. An empty parentId makes it top level. */
   async createFolder(title: string, parentId = ""): Promise<Folder> {
     const created = await this.request<Folder>("POST", "/folders", {

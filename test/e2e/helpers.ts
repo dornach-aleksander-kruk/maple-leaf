@@ -139,6 +139,24 @@ function joplinApi(port: number) {
       if (!response.ok) throw new Error(`tagNote failed: ${response.status}`);
     },
 
+    /** The titles of a note's tags, A-Z, straight from Joplin. */
+    async noteTags(noteId: string): Promise<string[]> {
+      const response = await fetch(`${url(`/notes/${noteId}/tags`)}&fields=title&limit=100`);
+      if (!response.ok) throw new Error(`noteTags failed: ${response.status}`);
+      return ((await response.json()) as { items: Array<{ title: string }> }).items
+        .map((t) => t.title)
+        .sort();
+    },
+
+    /** The titles of all tags, A-Z, to check none were duplicated. */
+    async tagTitles(): Promise<string[]> {
+      const response = await fetch(`${url("/tags")}&fields=title&limit=100`);
+      if (!response.ok) throw new Error(`tagTitles failed: ${response.status}`);
+      return ((await response.json()) as { items: Array<{ title: string }> }).items
+        .map((t) => t.title)
+        .sort();
+    },
+
     /** Moves the note to Joplin's trash. */
     async trashNote(id: string): Promise<void> {
       const response = await fetch(url(`/notes/${id}`), { method: "DELETE" });

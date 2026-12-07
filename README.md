@@ -77,6 +77,7 @@ alongside the Web Clipper service in the Joplin desktop app.
 | `delete_todo` | Moves a to-do to Joplin's trash. Always asks you to confirm first, saying whether it's still open and when it's due ("Delete open to-do Renew cert from Work / Ops, due …?"). Refuses plain notes. |
 | `update_note` | Changes a note (or a to-do's body): renames it, appends text at the end, or replaces one exact passage. Replacing the whole body always asks you to confirm first, since the old text is lost. Can refuse to save if you edited the note in Joplin after the AI read it. |
 | `move_note` | Moves a note to another notebook; its content stays as it is. Checks the notebook exists first (Joplin itself would hide the note in a notebook that doesn't). |
+| `tag_note` | Puts one or more tags on a note or to-do. Reuses an existing tag whatever its case (`Kafka` finds `kafka`) and creates the ones that don't exist yet, saying which are new so near duplicates stand out. Tagging twice changes nothing. |
 | `delete_note` | Moves a note to Joplin's trash. Always asks you to confirm first ("Delete note Topics from Backend / Kafka?"). |
 
 ## Roadmap
