@@ -98,7 +98,7 @@ alongside the Web Clipper service in the Joplin desktop app.
 - [x] Read tools: list notebooks, search notes, get note, list to-dos, list trash, list tags
 - [x] Write tools: create notebook, delete notebook, create note, update note, create to-do, update to-do, delete to-do, move note, delete note, tag note, untag note, delete tag
 - [x] Tests (against a throwaway Joplin in Docker)
-- [ ] Install guides: Claude Code, OpenCode, VS Code (GitHub Copilot)
+- [x] Install guides: Claude Code, OpenCode, VS Code (GitHub Copilot)
 
 Maybe later: restore from the trash, hide private notes by tag, publish to
 npm, CI on GitHub Actions.
@@ -176,10 +176,14 @@ claude mcp add maple-leaf --scope user \
 - The token is saved in `~/.claude.json`, outside any repo. Don't use
   `--scope project`: it writes `.mcp.json` into the repo, token included.
 - If Joplin's Data API uses a port other than 41184, add `-e JOPLIN_PORT=<port>`.
+- Keep the `--` before the command: everything after it is passed to Node,
+  everything before it goes to `claude mcp add`.
 
-Check it with `claude mcp get maple-leaf`. Then start a new `claude` session
-and ask something like *"Which of my Joplin notebooks fits a note about
-Postgres indexes?"*. Claude asks for permission the first time it calls a tool.
+Check it with `claude mcp get maple-leaf`; it should say `Status: ✔ Connected`.
+(It prints the token too, so don't paste its output anywhere public.) Then
+start a new `claude` session and ask something like *"Which of my Joplin
+notebooks fits a note about Postgres indexes?"*. Claude asks for permission
+the first time it calls a tool.
 
 To remove it: `claude mcp remove maple-leaf --scope user`. If you regenerate
 the Joplin token, remove it and add it again.
@@ -188,8 +192,9 @@ the Joplin token, remove it and add it again.
 
 **Without these rules, deleting may not work.** Claude Code checks every
 tool call with its own permissions before Maple Leaf sees it. In auto mode it
-blocks `delete_notebook`, `delete_note`, `delete_todo` and `delete_tag` outright as destructive actions, so
-Maple Leaf never gets to ask you anything.
+blocks `delete_notebook`, `delete_note`, `delete_todo` and `delete_tag`
+outright as destructive actions, so Maple Leaf never gets to ask you
+anything.
 
 Add an allow rule to `~/.claude/settings.json`, merging it with what's
 already there:
@@ -221,7 +226,7 @@ confirmation entirely.
 - After `pnpm build`, start a new session, or reconnect the server from
   `/mcp`, so it picks up the new build.
 - When the AI wants to delete something, Claude Code shows Maple Leaf's
-  question in a dialog. If no dialog shows up and the delete is "blocked" or
+  question in a dialog (Esc counts as no). If no dialog shows up and the delete is "blocked" or
   "denied", the allow rule from
   [the step above](#allow-the-delete-tools-required-for-deleting) is missing.
 - Claude Code loads MCP servers when a session starts, so a session that was
