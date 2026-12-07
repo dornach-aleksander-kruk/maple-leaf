@@ -7,6 +7,7 @@ import { registerCreateNotebook } from "./tools/create-notebook.js";
 import { registerCreateTodo } from "./tools/create-todo.js";
 import { registerDeleteNote } from "./tools/delete-note.js";
 import { registerDeleteNotebook } from "./tools/delete-notebook.js";
+import { registerDeleteTag } from "./tools/delete-tag.js";
 import { registerDeleteTodo } from "./tools/delete-todo.js";
 import { registerGetNote } from "./tools/get-note.js";
 import { registerListNotebooks } from "./tools/list-notebooks.js";
@@ -45,6 +46,7 @@ registerUpdateTodo(server, joplin);
 registerMoveNote(server, joplin);
 registerTagNote(server, joplin);
 registerUntagNote(server, joplin);
+registerDeleteTag(server, joplin);
 registerDeleteNote(server, joplin);
 registerDeleteTodo(server, joplin);
 

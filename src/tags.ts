@@ -72,3 +72,9 @@ export function planUntagging(names: string[], noteTags: JoplinTag[]): Untagging
   }
   return plan;
 }
+
+/** The tag with this name, ignoring case and surrounding spaces, if there is one. */
+export function findTag(name: string, tags: JoplinTag[]): JoplinTag | undefined {
+  const wanted = normalizeTagName(name);
+  return tags.find((t) => sameTitle(t.title, wanted));
+}

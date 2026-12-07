@@ -57,7 +57,8 @@ alongside the Web Clipper service in the Joplin desktop app.
   which the AI can't answer for you, and asks a second time if a notebook has
   notes inside. If your app can't show such prompts, Maple Leaf refuses to
   delete. Deleted notebooks and notes go to Joplin's trash, so they can be
-  restored.
+  restored. Tags are the one exception: Joplin has no trash for them, so
+  `delete_tag` only deletes tags no note uses, where all you lose is the name.
 
 ## Tools
 
@@ -79,6 +80,7 @@ alongside the Web Clipper service in the Joplin desktop app.
 | `move_note` | Moves a note to another notebook; its content stays as it is. Checks the notebook exists first (Joplin itself would hide the note in a notebook that doesn't). |
 | `tag_note` | Puts one or more tags on a note or to-do. Reuses an existing tag whatever its case (`Kafka` finds `kafka`) and creates the ones that don't exist yet, saying which are new so near duplicates stand out. Tagging twice changes nothing. |
 | `untag_note` | Takes one or more tags off a note or to-do ("it's not a draft any more"). The note's content and the tag itself stay; other notes keep their tags. |
+| `delete_tag` | Deletes a tag no note uses any more, e.g. a typo or an old tag `list_tags` shows with 0 notes. Joplin has no trash for tags, so this one is permanent: it always asks you to confirm and refuses tags still on notes (take them off with `untag_note` first). |
 | `delete_note` | Moves a note to Joplin's trash. Always asks you to confirm first ("Delete note Topics from Backend / Kafka?"). |
 
 ## Roadmap
@@ -86,7 +88,7 @@ alongside the Web Clipper service in the Joplin desktop app.
 - [x] Project skeleton, MCP server over stdio
 - [x] Connect to the Joplin Data API (token auth)
 - [x] Read tools: list notebooks, search notes, get note, list to-dos, list trash, list tags
-- [x] Write tools: create notebook, delete notebook, create note, update note, create to-do, update to-do, delete to-do, move note, delete note, tag note, untag note
+- [x] Write tools: create notebook, delete notebook, create note, update note, create to-do, update to-do, delete to-do, move note, delete note, tag note, untag note, delete tag
 - [x] Tests (against a throwaway Joplin in Docker)
 - [ ] Install instructions for popular harnesses
 
@@ -155,7 +157,7 @@ the Joplin token, remove it and add it again.
 
 **Without these rules, deleting may not work.** Claude Code checks every
 tool call with its own permissions before Maple Leaf sees it. In auto mode it
-blocks `delete_notebook`, `delete_note` and `delete_todo` outright as destructive actions, so
+blocks `delete_notebook`, `delete_note`, `delete_todo` and `delete_tag` outright as destructive actions, so
 Maple Leaf never gets to ask you anything.
 
 Add an allow rule to `~/.claude/settings.json`, merging it with what's
@@ -167,7 +169,8 @@ already there:
     "allow": [
       "mcp__maple-leaf__delete_notebook",
       "mcp__maple-leaf__delete_note",
-      "mcp__maple-leaf__delete_todo"
+      "mcp__maple-leaf__delete_todo",
+      "mcp__maple-leaf__delete_tag"
     ]
   }
 }

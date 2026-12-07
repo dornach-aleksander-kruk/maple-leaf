@@ -117,9 +117,9 @@ export class JoplinClient {
   }
 
   /**
-   * How many notes (to-dos included) have a tag. Notes in the trash keep
-   * their tags but don't count: to the user they're gone. deleted_time is
-   * asked for so we can tell, whether or not Joplin leaves them out itself.
+   * How many notes (to-dos included) have a tag. Joplin leaves notes in the
+   * trash out of this list (even with include_deleted), though they keep
+   * their tags; deleted_time is still checked in case a version doesn't.
    */
   async countTaggedNotes(tagId: string): Promise<number> {
     const notes = await this.getAll<{ id: string; deleted_time?: number }>(`/tags/${tagId}/notes`, {
@@ -147,6 +147,14 @@ export class JoplinClient {
   /** Takes a tag off a note. The tag itself stays, even if no note has it any more. */
   async removeTagFromNote(tagId: string, noteId: string): Promise<void> {
     await this.request<void>("DELETE", `/tags/${tagId}/notes/${noteId}`);
+  }
+
+  /**
+   * Deletes a tag FOR GOOD: Joplin has no trash for tags. Every note loses
+   * it, so delete_tag only calls this for a tag no note has.
+   */
+  async deleteTag(id: string): Promise<void> {
+    await this.request<void>("DELETE", `/tags/${id}`);
   }
 
   /** Creates a notebook. An empty parentId makes it top level. */
