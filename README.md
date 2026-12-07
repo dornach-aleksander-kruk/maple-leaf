@@ -229,7 +229,93 @@ confirmation entirely.
 
 ## OpenCode
 
-Install guide coming soon.
+This guide is for OpenCode's current config format (V2, `mcp.servers`).
+
+### Add the server
+
+From the `maple-leaf` directory:
+
+```bash
+# Terminal app: reads the token straight from Joplin's config
+opencode mcp add maple-leaf --global \
+  --env JOPLIN_TOKEN="$(joplin config api.token | sed 's/^api\.token = //')" \
+  -- "$(which node)" "$(pwd)/dist/index.js"
+
+# Desktop app: paste the token from the Web Clipper settings
+opencode mcp add maple-leaf --global \
+  --env JOPLIN_TOKEN=<your token> \
+  -- "$(which node)" "$(pwd)/dist/index.js"
+```
+
+- `--global` writes to `~/.config/opencode/opencode.json`, outside any repo,
+  so Maple Leaf is available in all your projects. **Don't leave it out:**
+  without it, the server and your token go into `opencode.json` in the
+  current project, where they're easy to commit by mistake.
+- If Joplin's Data API uses a port other than 41184, add
+  `--env JOPLIN_PORT=<port>`.
+
+The command adds this to the config, which you can also write by hand:
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "maple-leaf": {
+        "type": "local",
+        "command": ["/absolute/path/to/node", "/absolute/path/to/maple-leaf/dist/index.js"],
+        "environment": {
+          "JOPLIN_TOKEN": "<your token>"
+        }
+      }
+    }
+  }
+}
+```
+
+To keep the token out of the file, set `JOPLIN_TOKEN` in your shell profile
+and write `"JOPLIN_TOKEN": "{env:JOPLIN_TOKEN}"` instead. (OpenCode doesn't
+expand `$JOPLIN_TOKEN` in JSON, only `{env:...}`, and an unset variable
+becomes an empty string, which Maple Leaf reports as a missing token.)
+
+Check it with `opencode mcp list` (it should show `maple-leaf  connected`) or
+with `/mcps` inside OpenCode. Then ask something like *"Which of my Joplin
+notebooks fits a note about Postgres indexes?"*.
+
+To remove it, delete the `maple-leaf` entry from the config file.
+Disconnecting it in `/mcps` doesn't change the config.
+
+### Permissions
+
+OpenCode names the tools `maple-leaf_<tool>` (e.g. `maple-leaf_list_tags`).
+With no permission rules it **asks before every tool call**, which also works
+for deleting: OpenCode asks first, then Maple Leaf asks again in its own form.
+
+To skip OpenCode's question for the read-only tools, add rules to the same
+config file. The last matching rule wins:
+
+```jsonc
+{
+  "permissions": [
+    { "action": "maple-leaf_list_*", "resource": "*", "effect": "allow" },
+    { "action": "maple-leaf_search_notes", "resource": "*", "effect": "allow" },
+    { "action": "maple-leaf_get_note", "resource": "*", "effect": "allow" }
+  ]
+}
+```
+
+You can also allow `maple-leaf_delete_*`: Maple Leaf still asks **you** to
+confirm every delete in a form the AI can't answer. Don't allow direct
+access to the Joplin API (e.g. `curl` with your token): such calls skip
+Maple Leaf and its confirmation entirely.
+
+### Good to know
+
+- Maple Leaf's delete confirmation shows up as a form (*"maple-leaf is
+  requesting input"*). Dismissing the form cancels it, and nothing is
+  deleted.
+- After `pnpm build`, disconnect and connect the server again in `/mcps`, or
+  restart OpenCode, so it picks up the new build.
 
 ## VS Code (GitHub Copilot)
 
