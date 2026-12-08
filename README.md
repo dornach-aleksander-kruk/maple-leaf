@@ -92,17 +92,6 @@ alongside the Web Clipper service in the Joplin desktop app.
 | `delete_tag` | Deletes a tag no note uses any more, e.g. a typo or an old tag `list_tags` shows with 0 notes. Joplin has no trash for tags, so this one is permanent: it always asks you to confirm and refuses tags still on notes (take them off with `untag_note` first). |
 | `delete_note` | Moves a note to Joplin's trash. Always asks you to confirm first ("Delete note Topics from Backend / Kafka?"). |
 
-## Roadmap
-
-- [x] Project skeleton, MCP server over stdio
-- [x] Connect to the Joplin Data API (token auth)
-- [x] Read tools: list notebooks, search notes, get note, list to-dos, list trash, list tags
-- [x] Write tools: create notebook, delete notebook, create note, update note, create to-do, update to-do, delete to-do, move note, delete note, tag note, untag note, delete tag, restore from trash
-- [x] Tests (against a throwaway Joplin in Docker)
-- [x] Install guides: Claude Code, OpenCode, VS Code (GitHub Copilot)
-
-Maybe later: hide private notes by tag, publish to npm, CI on GitHub Actions.
-
 ## Requirements
 
 - Node.js 22+ and [pnpm](https://pnpm.io)
