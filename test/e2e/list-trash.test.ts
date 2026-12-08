@@ -117,12 +117,12 @@ describe("with things in the trash", () => {
     }
   });
 
-  it("describes the items in text, and says they can be restored", async () => {
+  it("describes the items in text, and says how to restore them", async () => {
     const text = textOf(await listTrash());
 
     expect(text).toMatch(/^3 items in the trash, newest first:\n- todo "Renew cert"/);
     expect(text).toMatch(/notebook "Old project" .+ with 1 sub-notebook and 2 notes/);
-    expect(text).toMatch(/They can be restored from the trash in Joplin\.$/);
+    expect(text).toMatch(/Restore one with restore_from_trash\.$/);
   });
 
   it("stops at the limit and says there are more", async () => {

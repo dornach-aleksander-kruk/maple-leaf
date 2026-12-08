@@ -101,7 +101,7 @@ describe("formatTrash", () => {
       "2 items in the trash, newest first:\n" +
         '- notebook "Old" (id: 1) was at "Work / Old", deleted 2026-12-05T13:00:00+01:00, with 1 sub-notebook and 3 notes\n' +
         '- note "Topics" (id: 2) was in "Kafka", deleted 2026-12-04T10:00:00+01:00\n' +
-        "They can be restored from the trash in Joplin."
+        "Restore one with restore_from_trash."
     );
   });
 

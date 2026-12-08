@@ -26,7 +26,7 @@ export function formatTrash(items: TrashItem[], hasMore: boolean): string {
   return (
     `${plural(items.length, "item")} in the trash, newest first:\n` +
     `${items.map(formatItem).join("\n")}${more}\n` +
-    "They can be restored from the trash in Joplin."
+    "Restore one with restore_from_trash."
   );
 }
 
@@ -41,7 +41,7 @@ export function registerListTrash(server: McpServer, joplin: JoplinClient) {
         "deleted. Call this when the user asks what they deleted, whether something is in " +
         "the trash, or wants to find a note that's gone missing (search_notes and " +
         "list_todos don't look in the trash). Notes inside a deleted notebook are counted " +
-        "under it, not listed one by one. Things in the trash can be restored in Joplin.",
+        "under it, not listed one by one. Use restore_from_trash to bring something back.",
       inputSchema: listTrashInputSchema,
       outputSchema: { items: z.array(trashItemSchema), hasMore: z.boolean() },
       annotations: { readOnlyHint: true, openWorldHint: false },

@@ -294,6 +294,20 @@ export class JoplinClient {
     });
   }
 
+  /**
+   * Takes a note out of the trash. The API has no restore endpoint; clearing
+   * deleted_time is what does it. Joplin doesn't check that the notebook is
+   * out of the trash, so callers must.
+   */
+  async restoreNote(id: string): Promise<void> {
+    await this.request<unknown>("PUT", `/notes/${id}`, { body: { deleted_time: 0 } });
+  }
+
+  /** Takes one notebook out of the trash. Its notes and sub-notebooks stay there. */
+  async restoreFolder(id: string): Promise<void> {
+    await this.request<unknown>("PUT", `/folders/${id}`, { body: { deleted_time: 0 } });
+  }
+
   /** Moves a note to Joplin's trash. Nothing is deleted for good: it can be restored. */
   async trashNote(id: string): Promise<void> {
     await this.request<void>("DELETE", `/notes/${id}`);
