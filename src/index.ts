@@ -25,7 +25,8 @@ import { registerUpdateTodo } from "./tools/update-todo.js";
 // Over stdio, stdout carries the JSON-RPC messages. Never console.log here;
 // use console.error for anything you want to see in the harness's logs.
 
-const joplin = new JoplinClient(configFromEnv());
+const config = configFromEnv();
+const joplin = new JoplinClient(config);
 
 const server = new McpServer({
   name: "maple-leaf",
@@ -55,3 +56,10 @@ registerDeleteTodo(server, joplin);
 const transport = new StdioServerTransport();
 await server.connect(transport);
 console.error("Maple Leaf MCP server running on stdio");
+
+// Check Joplin once, after connecting so the harness isn't kept waiting.
+// The result only goes to the logs: Joplin may be started later, and every
+// tool call reports the same problem to the model if it's still there.
+void joplin.checkConnection().then((problem) => {
+  console.error(problem ? `Warning: ${problem}` : `Connected to Joplin at ${config.baseUrl}`);
+});

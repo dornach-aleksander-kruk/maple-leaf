@@ -111,6 +111,8 @@ describe("when something is wrong", () => {
 
       expect(result.isError).toBe(true);
       expect(textOf(result)).toMatch(/rejected the token/);
+      // Says where to find the right one, not just that it's wrong.
+      expect(textOf(result)).toMatch(/Web Clipper/);
     } finally {
       await badClient.close();
     }

@@ -1,6 +1,25 @@
 // Fixed values used across Maple Leaf, kept in one place so they're easy
 // to find and change.
 
+/**
+ * How long one request to Joplin may take before we give up, unless
+ * JOPLIN_TIMEOUT_MS says otherwise. Without a limit, a Joplin that accepts
+ * the connection but never answers (still starting, hung) would leave the
+ * tool call hanging forever. It's per request, not per tool: tools that
+ * fetch page after page get this long for each page.
+ */
+export const DEFAULT_REQUEST_TIMEOUT_MS = 10_000;
+
+/** Where the user finds the Data API token, for error messages. */
+export const TOKEN_HELP =
+  "Find it in Joplin (desktop: Tools → Options → Web Clipper, " +
+  "terminal: `joplin config api.token`) and set JOPLIN_TOKEN in the MCP server's env.";
+
+/** How the user turns the Data API on, for error messages. */
+export const DATA_API_HELP =
+  "Is Joplin running with the Data API on? Desktop: Tools → Options → Web Clipper → " +
+  "Enable Web Clipper Service. Terminal: `joplin server start`.";
+
 /** How long to wait for the user to answer a confirmation prompt before giving up (and not deleting). */
 export const ANSWER_TIMEOUT_MS = 10 * 60 * 1000;
 

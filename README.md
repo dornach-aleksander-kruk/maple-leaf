@@ -141,6 +141,14 @@ the absolute path to `dist/index.js` and the Joplin token.
 - With the terminal app, avoid editing notes in interactive `joplin` while
   `joplin server start` is running. Both use the same SQLite database. One-off
   read commands are fine.
+- If Joplin isn't running, the token is wrong or missing, or another program
+  uses the port, the tools say so (and what to check) instead of failing
+  silently. The server also checks Joplin once at start and writes the result
+  to the harness's MCP log.
+- Each request to Joplin gives up after 10 seconds, so a hung Joplin can't
+  freeze the chat. On a very slow machine or a huge profile, raise it with
+  `JOPLIN_TIMEOUT_MS` in the server's env (e.g. `30000`), the same way you
+  set `JOPLIN_PORT`.
 
 ## Claude Code
 

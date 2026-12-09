@@ -5,7 +5,21 @@
 // terminal: `joplin server start`) on localhost:41184 by default.
 // Every request needs the authorization token passed as `?token=...`.
 
-import { NOTE_FIELDS, TODO_FIELDS, TRASH_NOTE_FIELDS } from "./constants.js";
+import {
+  DEFAULT_REQUEST_TIMEOUT_MS,
+  NOTE_FIELDS,
+  TODO_FIELDS,
+  TRASH_NOTE_FIELDS,
+} from "./constants.js";
+import {
+  badTokenMessage,
+  missingTokenMessage,
+  notJoplinMessage,
+  parseBody,
+  parseTimeout,
+  timeoutMessage,
+  unreachableMessage,
+} from "./joplin-errors.js";
 import type { Folder } from "./interfaces/folder.js";
 import type { JoplinConfig } from "./interfaces/joplin-config.js";
 import type { JoplinNote } from "./interfaces/joplin-note.js";
@@ -14,17 +28,27 @@ import type { NoteChanges } from "./interfaces/note-changes.js";
 import type { Page } from "./interfaces/page.js";
 import type { TodoChanges } from "./interfaces/todo-changes.js";
 
-/** Reads the config from environment variables set in the harness's MCP config. */
+/**
+ * Reads the config from environment variables set in the harness's MCP
+ * config. It doesn't fail on a missing token: a server that exits at start
+ * only shows up as "failed to connect" in the harness, with the reason
+ * buried in a log. Starting anyway lets every tool call explain the fix.
+ */
 export function configFromEnv(): JoplinConfig {
-  const token = process.env.JOPLIN_TOKEN;
-  if (!token) {
-    throw new Error(
-      "JOPLIN_TOKEN is not set. Get it from Joplin (desktop: Tools → Options → Web Clipper, " +
-        "terminal: `joplin config api.token`) and add it to the MCP server's env."
+  const port = process.env.JOPLIN_PORT ?? "41184";
+  const rawTimeout = process.env.JOPLIN_TIMEOUT_MS;
+  const timeoutMs = parseTimeout(rawTimeout);
+  if (rawTimeout !== undefined && timeoutMs === undefined) {
+    console.error(
+      `JOPLIN_TIMEOUT_MS="${rawTimeout}" isn't a positive number of milliseconds; ` +
+        `using ${DEFAULT_REQUEST_TIMEOUT_MS}.`
     );
   }
-  const port = process.env.JOPLIN_PORT ?? "41184";
-  return { baseUrl: `http://localhost:${port}`, token };
+  return {
+    baseUrl: `http://localhost:${port}`,
+    token: process.env.JOPLIN_TOKEN || undefined,
+    timeoutMs: timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS,
+  };
 }
 
 /** A non-OK answer from the Data API, with its status so callers can react to e.g. 404. */
@@ -47,34 +71,59 @@ export class JoplinClient {
     path: string,
     { query = {}, body }: { query?: Record<string, string>; body?: unknown } = {}
   ): Promise<T> {
-    const url = new URL(path, this.config.baseUrl);
-    url.search = new URLSearchParams({ ...query, token: this.config.token }).toString();
+    const { baseUrl, token, timeoutMs } = this.config;
+    // No point asking Joplin without a token: it would answer 403, and
+    // "not set" is a clearer reason than "rejected".
+    if (!token) throw new Error(missingTokenMessage());
 
-    let response: Response;
+    const url = new URL(path, baseUrl);
+    url.search = new URLSearchParams({ ...query, token }).toString();
+
+    let status: number;
+    let text: string;
     try {
-      response = await fetch(url, {
+      // The signal covers reading the body too, not just the headers, so a
+      // Joplin that stops halfway through an answer can't hang us either.
+      const response = await fetch(url, {
         method,
         body: body === undefined ? undefined : JSON.stringify(body),
+        signal: AbortSignal.timeout(timeoutMs),
       });
-    } catch {
-      // fetch only throws on network errors, e.g. nothing listening on the port.
-      throw new Error(
-        `Can't reach Joplin at ${this.config.baseUrl}. Is Joplin running with the Data API enabled?`
-      );
+      status = response.status;
+      text = await response.text();
+    } catch (error) {
+      if ((error as Error).name === "TimeoutError") {
+        throw new Error(timeoutMessage(baseUrl, timeoutMs));
+      }
+      // Otherwise it's a network error, e.g. nothing listening on the port.
+      throw new Error(unreachableMessage(baseUrl));
     }
 
-    if (response.status === 403) {
-      throw new JoplinApiError(403, "Joplin rejected the token (403). Check JOPLIN_TOKEN.");
+    // Look at the shape of the body before the status: a 403 or 404 from
+    // some other program on the port would otherwise read as a bad token
+    // or a missing note.
+    const parsed = parseBody(text);
+    if (parsed.kind === "not-joplin") throw new Error(notJoplinMessage(baseUrl));
+    if (status === 403) throw new JoplinApiError(403, badTokenMessage());
+    if (status < 200 || status >= 300) {
+      const reason = parsed.kind === "joplin-error" ? parsed.message : `HTTP ${status}`;
+      throw new JoplinApiError(status, `Joplin API error ${status}: ${reason}`);
     }
-    if (!response.ok) {
-      throw new JoplinApiError(
-        response.status,
-        `Joplin API error ${response.status}: ${await response.text()}`
-      );
+    return (parsed.kind === "json" ? parsed.value : undefined) as T;
+  }
+
+  /**
+   * Checks that Joplin can be reached and accepts the token, with the
+   * cheapest call that needs both. Returns undefined when all is well, or
+   * the reason it isn't. Used at startup to leave a hint in the logs.
+   */
+  async checkConnection(): Promise<string | undefined> {
+    try {
+      await this.request<unknown>("GET", "/folders", { query: { fields: "id", limit: "1" } });
+      return undefined;
+    } catch (error) {
+      return (error as Error).message;
     }
-    // DELETE answers with an empty body.
-    const text = await response.text();
-    return (text ? JSON.parse(text) : undefined) as T;
   }
 
   /** GET every page of a list endpoint and return all items together. */

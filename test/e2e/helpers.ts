@@ -197,7 +197,8 @@ export type OnElicit = (message: string) => ElicitAnswer | Promise<ElicitAnswer>
  * Without it, the client behaves like a harness that can't show prompts.
  */
 export async function connectMapleLeaf(
-  env: { JOPLIN_PORT: string; JOPLIN_TOKEN: string },
+  // JOPLIN_TOKEN can be left out to test a harness config that forgot it.
+  env: { JOPLIN_PORT: string; JOPLIN_TOKEN?: string; JOPLIN_TIMEOUT_MS?: string },
   { onElicit }: { onElicit?: OnElicit } = {}
 ) {
   const transport = new StdioClientTransport({
