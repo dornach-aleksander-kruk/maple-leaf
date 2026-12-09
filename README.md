@@ -428,6 +428,11 @@ Vitest ──▶ MCP client ──stdio──▶ dist/index.js ──HTTP──�
   it. To try a different Joplin version, change `JOPLIN_VERSION` in the
   Dockerfile.
 
+**CI** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the
+typecheck, the unit tests and the e2e tests on GitHub Actions for every push to
+`main` and every pull request. Changes that only touch docs (`*.md`, `LICENSE`,
+the logo) skip it.
+
 ## License
 
 [MIT](LICENSE)

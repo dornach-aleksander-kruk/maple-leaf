@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    # Docs-only changes can't break the code, so don't spend a run on them.
+    # A push that touches both docs and code still runs CI.
+    paths-ignore:
+      - "**.md"
+      - "LICENSE"
+      - "logo.svg"
+      - ".claude/**"
+  pull_request:
+    paths-ignore:
+      - "**.md"
+      - "LICENSE"
+      - "logo.svg"
+      - ".claude/**"
+  # Lets you start a run by hand from the Actions tab.
+  workflow_dispatch:
+
+# A newer push to the same branch makes the older run pointless, so cancel it.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Fast checks: types and unit tests. No Docker needed.
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11
+      - uses: actions/setup-node@v7
+        with:
+          # The lowest version package.json "engines" promises to support.
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  # End-to-end tests against a throwaway Joplin in Docker. GitHub's Ubuntu
+  # runners come with Docker, which is all Testcontainers needs. Runs in
+  # parallel with "check" because it's the slow one.
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Builds dist/ first, then runs the e2e project.
+      - run: pnpm test:e2e
