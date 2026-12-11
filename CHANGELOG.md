@@ -37,6 +37,7 @@ Joplin Data API.
 - `create_notebook`, `create_note` and `create_todo` refuse duplicates in the
   same place and point to the existing item
 - Clear errors when Joplin is unreachable or the token is wrong
+- Published to npm: harnesses start it with `npx -y maple-leaf`
 - Install guides for Claude Code, OpenCode and VS Code (GitHub Copilot)
 - Unit tests, e2e tests against a throwaway Joplin in Docker
   (Testcontainers), and CI on GitHub Actions
