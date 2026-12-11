@@ -94,7 +94,7 @@ alongside the Web Clipper service in the Joplin desktop app.
 
 ## Requirements
 
-- Node.js 22+ and [pnpm](https://pnpm.io)
+- Node.js 22+ (it comes with `npx`, which downloads and runs Maple Leaf)
 - Joplin with the **Data API** running and its authorization token:
   - desktop app: Tools → Options → Web Clipper → enable the service
   - terminal app: `joplin server start`, token via `joplin config api.token`
@@ -106,9 +106,28 @@ or `joplin export --format jex backup.jex` in the terminal app.
 
 ## Getting started
 
-Maple Leaf isn't published to npm yet, so you run it from a local build.
+Maple Leaf is published to npm as
+[`maple-leaf`](https://www.npmjs.com/package/maple-leaf). There's nothing to
+install by hand: your harness starts it with `npx -y maple-leaf`, and npm
+downloads it the first time.
 
-### 1. Build it
+### 1. Start the Joplin Data API
+
+- **Desktop app:** Tools → Options → Web Clipper → enable the service. The
+  token is shown on the same screen.
+- **Terminal app:** run `joplin server start` in a separate terminal and leave
+  it running.
+
+### 2. Connect your harness
+
+Follow the guide for yours: [Claude Code](#claude-code),
+[OpenCode](#opencode) or [VS Code](#vs-code-github-copilot). Each one needs
+the Joplin token.
+
+### Run from source instead
+
+To try changes of your own, or a version that isn't on npm yet, build it
+yourself (you'll need [pnpm](https://pnpm.io)):
 
 ```bash
 git clone https://github.com/dornach-aleksander-kruk/maple-leaf.git
@@ -117,24 +136,23 @@ pnpm install
 pnpm build
 ```
 
-### 2. Start the Joplin Data API
+Then, in your harness's config, replace `npx -y maple-leaf` with the full path
+to `node` followed by the full path to `dist/index.js`. From the `maple-leaf`
+directory, `"$(which node)" "$(pwd)/dist/index.js"` gives you both. For
+Claude Code, for example:
 
-- **Desktop app:** Tools → Options → Web Clipper → enable the service. The
-  token is shown on the same screen.
-- **Terminal app:** run `joplin server start` in a separate terminal and leave
-  it running.
+```bash
+claude mcp add maple-leaf --scope user \
+  -e JOPLIN_TOKEN=<your token> \
+  -- "$(which node)" "$(pwd)/dist/index.js"
+```
 
-### 3. Connect your harness
-
-Follow the guide for yours: [Claude Code](#claude-code),
-[OpenCode](#opencode) or [VS Code](#vs-code-github-copilot). Each one needs
-the absolute path to `dist/index.js` and the Joplin token.
+**After changing the code, run `pnpm build`.** Harnesses run
+`dist/index.js`, not the TypeScript sources. Then restart the server in your
+harness so it picks up the new build.
 
 ### Good to know (all harnesses)
 
-- **After changing the code, run `pnpm build`.** Harnesses run
-  `dist/index.js`, not the TypeScript sources. Then restart the server in
-  your harness so it picks up the new build.
 - When the AI wants to delete something, Maple Leaf asks **you** in a prompt
   the harness shows. Tick the box and accept to confirm; anything else
   (decline, cancel, no answer within 10 minutes) keeps it.
@@ -154,18 +172,16 @@ the absolute path to `dist/index.js` and the Joplin token.
 
 ### Add the server
 
-From the `maple-leaf` directory:
-
 ```bash
 # Terminal app: reads the token straight from Joplin's config
 claude mcp add maple-leaf --scope user \
   -e JOPLIN_TOKEN="$(joplin config api.token | sed 's/^api\.token = //')" \
-  -- "$(which node)" "$(pwd)/dist/index.js"
+  -- npx -y maple-leaf
 
 # Desktop app: paste the token from the Web Clipper settings
 claude mcp add maple-leaf --scope user \
   -e JOPLIN_TOKEN=<your token> \
-  -- "$(which node)" "$(pwd)/dist/index.js"
+  -- npx -y maple-leaf
 ```
 
 - `--scope user` makes Maple Leaf available in all your projects. Use
@@ -173,8 +189,8 @@ claude mcp add maple-leaf --scope user \
 - The token is saved in `~/.claude.json`, outside any repo. Don't use
   `--scope project`: it writes `.mcp.json` into the repo, token included.
 - If Joplin's Data API uses a port other than 41184, add `-e JOPLIN_PORT=<port>`.
-- Keep the `--` before the command: everything after it is passed to Node,
-  everything before it goes to `claude mcp add`.
+- Keep the `--` before the command: everything after it is the command that
+  starts Maple Leaf, everything before it goes to `claude mcp add`.
 
 Check it with `claude mcp get maple-leaf`; it should say `Status: ✔ Connected`.
 (It prints the token too, so don't paste its output anywhere public.) Then
@@ -220,8 +236,9 @@ confirmation entirely.
 
 ### Good to know
 
-- After `pnpm build`, start a new session, or reconnect the server from
-  `/mcp`, so it picks up the new build.
+- To pick up a new version (or a new build, if you
+  [run from source](#run-from-source-instead)), start a new session or
+  reconnect the server from `/mcp`.
 - When the AI wants to delete something, Claude Code shows Maple Leaf's
   question in a dialog (Esc counts as no). If no dialog shows up and the delete is "blocked" or
   "denied", the allow rule from
@@ -235,18 +252,16 @@ This guide is for OpenCode's current config format (V2, `mcp.servers`).
 
 ### Add the server
 
-From the `maple-leaf` directory:
-
 ```bash
 # Terminal app: reads the token straight from Joplin's config
 opencode mcp add maple-leaf --global \
   --env JOPLIN_TOKEN="$(joplin config api.token | sed 's/^api\.token = //')" \
-  -- "$(which node)" "$(pwd)/dist/index.js"
+  -- npx -y maple-leaf
 
 # Desktop app: paste the token from the Web Clipper settings
 opencode mcp add maple-leaf --global \
   --env JOPLIN_TOKEN=<your token> \
-  -- "$(which node)" "$(pwd)/dist/index.js"
+  -- npx -y maple-leaf
 ```
 
 - `--global` writes to `~/.config/opencode/opencode.json`, outside any repo,
@@ -265,7 +280,7 @@ The command adds this to the config, which you can also write by hand:
     "servers": {
       "maple-leaf": {
         "type": "local",
-        "command": ["/absolute/path/to/node", "/absolute/path/to/maple-leaf/dist/index.js"],
+        "command": ["npx", "-y", "maple-leaf"],
         "environment": {
           "JOPLIN_TOKEN": "<your token>"
         }
@@ -316,8 +331,9 @@ Maple Leaf and its confirmation entirely.
 - Maple Leaf's delete confirmation shows up as a form (*"maple-leaf is
   requesting input"*). Dismissing the form cancels it, and nothing is
   deleted.
-- After `pnpm build`, disconnect and connect the server again in `/mcps`, or
-  restart OpenCode, so it picks up the new build.
+- To pick up a new version (or a new build, if you
+  [run from source](#run-from-source-instead)), disconnect and connect the
+  server again in `/mcps`, or restart OpenCode.
 
 ## VS Code (GitHub Copilot)
 
@@ -337,8 +353,8 @@ or merge this into it:
   "mcpServers": {
     "maple-leaf": {
       "type": "stdio",
-      "command": "/absolute/path/to/node",
-      "args": ["/absolute/path/to/maple-leaf/dist/index.js"],
+      "command": "npx",
+      "args": ["-y", "maple-leaf"],
       "env": {
         "JOPLIN_TOKEN": "<your token>"
       },
@@ -348,9 +364,10 @@ or merge this into it:
 }
 ```
 
-- Get the two paths with `which node` and, from the `maple-leaf` directory,
-  `echo "$(pwd)/dist/index.js"`. Use the full path to `node`: VS Code
-  started from the desktop may not have your shell's `PATH` (nvm, Volta, …).
+- VS Code started from the desktop may not have your shell's `PATH` (nvm,
+  Volta, …), and then it can't find `npx`. If the server doesn't start, run
+  `code` from a terminal, or [run from source](#run-from-source-instead) with
+  the full paths to `node` and `dist/index.js` in `command` and `args`.
 - The token stays in your home directory, outside any repo. **Don't put this
   in a workspace `.mcp.json` or `.vscode/mcp.json`**: those live in the repo,
   token included.
@@ -387,8 +404,9 @@ Leaf's own question still comes, and the AI can't answer it for you.
   **Autopilot**, VS Code cancels such requests, so Maple Leaf deletes
   nothing there: run deletes in a normal chat turn.
 - To see Maple Leaf's logs, run **MCP: List Servers**, pick `maple-leaf` and
-  choose **Show Output**. After `pnpm build`, stop the server and start it
-  again from the same menu so it picks up the new build.
+  choose **Show Output**. To pick up a new version (or a new build, if you
+  [run from source](#run-from-source-instead)), stop the server and start it
+  again from the same menu.
 
 ## Development
 
@@ -440,6 +458,21 @@ Vitest ──▶ MCP client ──stdio──▶ dist/index.js ──HTTP──�
 typecheck, the unit tests and the e2e tests on GitHub Actions for every push to
 `main` and every pull request. Changes that only touch docs (`*.md`, `LICENSE`,
 the logo) skip it.
+
+### Releasing
+
+1. Move the `[Unreleased]` entries in [`CHANGELOG.md`](CHANGELOG.md) under the
+   new version and bump `version` in `package.json` (the server reports it to
+   clients from there).
+2. Commit, then tag the commit: `git tag -a v1.2.3 -m "v1.2.3"`.
+3. `pnpm publish`. Its `prepublishOnly` script cleans `dist/`, then runs the
+   typecheck and all the tests (Docker needed), and the publish stops if any
+   of them fail. pnpm also refuses to publish from a branch other than `main`
+   or with uncommitted changes.
+4. Push the commit and the tag: `git push && git push --tags`.
+
+The package contains only `dist/` (without source maps), `README.md`,
+`LICENSE` and `package.json`; check with `npm pack --dry-run`.
 
 ## License
 
