@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createRequire } from "node:module";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { configFromEnv, JoplinClient } from "./joplin-client.js";
@@ -28,10 +29,12 @@ import { registerUpdateTodo } from "./tools/update-todo.js";
 const config = configFromEnv();
 const joplin = new JoplinClient(config);
 
-const server = new McpServer({
-  name: "maple-leaf",
-  version: "0.1.0",
-});
+// The version clients see comes from package.json, so a release only has to
+// bump it in one place. package.json is one level up from dist/ both in the
+// repo and in the published npm package (npm always ships it).
+const { version } = createRequire(import.meta.url)("../package.json") as { version: string };
+
+const server = new McpServer({ name: "maple-leaf", version });
 
 registerListNotebooks(server, joplin);
 registerCreateNotebook(server, joplin);
