@@ -9,6 +9,12 @@
   A Model Context Protocol (MCP) server for <a href="https://joplinapp.org">Joplin</a>.
 </p>
 
+<p align="center">
+  <a href="https://www.npmjs.com/package/maple-leaf"><img src="https://img.shields.io/npm/v/maple-leaf" alt="npm version"></a>
+  <a href="https://github.com/dornach-aleksander-kruk/maple-leaf/actions/workflows/ci.yml"><img src="https://github.com/dornach-aleksander-kruk/maple-leaf/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/npm/l/maple-leaf" alt="License: MIT"></a>
+</p>
+
 ---
 
 > **Status:** Nineteen tools for notebooks, notes, to-dos, tags and the trash, tested against a real Joplin in Docker. Supported harnesses: Claude Code, OpenCode and VS Code (GitHub Copilot). Built as a learning project.
